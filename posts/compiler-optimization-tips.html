@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>编译器优化手段总览：从中间代码到目标代码 - 信息安全实验室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;family=Albert+Sans:wght@400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;family=Albert+Sans:wght@400;500;600&amp;display=swap"></noscript>
+<link rel="stylesheet" href="../assets/style.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="../assets/style.css"></noscript>
+</head>
+<body>
+<div class="mk-scanline"></div>
+<div class="mk-container">
+
+<div class="mk-brand fade-up">
+  <span class="mk-mark"></span>
+  <span class="mk-wordmark">// HIMOBRINE</span>
+</div>
+
+<div id="mkNavSentinel"></div>
+
+<div class="mk-nav-wrap" id="mkNavWrap">
+  <nav class="mk-nav">
+    <a href="../index.html" class="mk-nav-link">首页</a>
+    <a href="../tags/list.html?tag=漏洞分析" class="mk-nav-link">漏洞分析</a>
+    <a href="../tags/list.html?tag=安全工具" class="mk-nav-link">安全工具</a>
+    <a href="../tags/list.html?tag=学习笔记" class="mk-nav-link">学习笔记</a>
+    <a href="../tags/list.html?tag=逆向" class="mk-nav-link">逆向</a>
+    <a href="../tags/list.html?tag=调试" class="mk-nav-link">调试</a>
+    <a href="../tags/list.html" class="mk-nav-link">标签归档</a>
+  </nav>
+</div>
+
+<a href="../index.html" class="mk-back-link">[ &larr; ] BACK TO HOME</a>
+
+<article class="mk-bento-tile">
+  <div class="mk-post-date">2026 // 11 / 10</div>
+  <div class="mk-post-title">编译器优化手段总览：从中间代码到目标代码</div>
+  <div class="mk-post-tags"></div>
+
+  <div class="mk-post-content" >
+
+<nav class="mk-toc">
+  <span class="mk-toc-title">// 目录</span>
+  <ul>
+    <li class="toc-h4"><a href="#overview">概述</a></li>
+    <li class="toc-h4"><a href="#stages">编译器的工作流程</a></li>
+    <li class="toc-h4"><a href="#common-opts">通用优化方案</a>
+      <ul>
+        <li class="toc-h5"><a href="#const-fold">常量折叠</a></li>
+        <li class="toc-h5"><a href="#const-prop">常量传播</a></li>
+        <li class="toc-h5"><a href="#reduce-var">减少变量</a></li>
+        <li class="toc-h5"><a href="#common-subexpr">公共表达式</a></li>
+        <li class="toc-h5"><a href="#copy-prop">复写传播</a></li>
+        <li class="toc-h5"><a href="#dead-branch">不可达分支剪枝</a></li>
+        <li class="toc-h5"><a href="#seq-over-branch">顺序语句代替分支</a></li>
+        <li class="toc-h5"><a href="#strength-reduce">强度削弱</a></li>
+        <li class="toc-h5"><a href="#math-transform">数学变换</a></li>
+        <li class="toc-h5"><a href="#code-hoist">代码外提</a></li>
+      </ul>
+    </li>
+    <li class="toc-h4"><a href="#target-code">目标代码生成阶段优化</a>
+      <ul>
+        <li class="toc-h5"><a href="#pipeline-opt">流水线优化</a></li>
+        <li class="toc-h5"><a href="#branch-opt">分支优化</a></li>
+        <li class="toc-h5"><a href="#cache-opt">高速缓存优化</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+<h4 id="overview">概述</h4>
+
+<p>这里只讨论逆向工作中会遇到的代码优化。如果只把「优化代码」当作目标，优化方向大致可以分成四类：</p>
+
+<ol>
+  <li>执行速度优化</li>
+  <li>存储空间优化</li>
+  <li>磁盘存储空间优化</li>
+  <li>编译时间优化</li>
+</ol>
+
+<p>前两类是逆向时最常打交道的；第四类通常只有大型软件才会专门考虑——如今存储空间越来越大，编译时间反而成了瓶颈。</p>
+
+<h4 id="stages">编译器的工作流程</h4>
+
+<p>编译器的工作过程可以划分为几个阶段：</p>
+
+<pre><code>预处理 → 词法分析 → 语法分析 → 语义分析 → 中间代码生成 → 目标代码生成</code></pre>
+
+<p>优化的机会一般出现在<strong>中间代码生成</strong>和<strong>目标代码生成</strong>两个阶段，尤其是中间代码生成阶段——这一层的优化是通用的，往往也是多语言联合编译的关键点。弄清这两个阶段各自做了什么，就能判断哪些代码编译器会替你优化、哪些不会。</p>
+
+<h4 id="common-opts">通用优化方案</h4>
+
+<p>这些手段与具体指令集无关，通常发生在中间代码层面，是各语言编译器共用的优化。</p>
+
+<h5 id="const-fold">常量折叠</h5>
+
+<p>编译期就能算出结果的字面量运算，会被直接求值。</p>
+
+<pre><code>x = 1 + 2;   // 必然等于 3，提前计算
+x = 3;</code></pre>
+
+<h5 id="const-prop">常量传播</h5>
+
+<p>沿用上一个例子：变量已经被赋成常量，后续对它的引用都可以替换成该常量。</p>
+
+<pre><code>y = x + 3;   // 此时 x 已知为 3
+y = 6;</code></pre>
+
+<h5 id="reduce-var">减少变量</h5>
+
+<pre><code>x = i * 2;
+y = j * 2;
+
+if (x &gt; y) {   // 后面没有再引用 x、y
+    ...
+}</code></pre>
+
+<p>后面没有引用 <code>x</code>、<code>y</code>，这段代码可以直接化简成 <code>i</code> 与 <code>j</code> 的比较。</p>
+
+<h5 id="common-subexpr">公共表达式</h5>
+
+<pre><code>x = i * 2;
+y = i * 2;   // i * 2 是公共表达式
+</code></pre>
+
+<p>两处 <code>i * 2</code> 的计算结果相同，可以合并：</p>
+
+<pre><code>x = i * 2;
+y = x;</code></pre>
+
+<h5 id="copy-prop">复写传播</h5>
+
+<pre><code>x = a;
+...
+y = x + c;   // 省略号中没有修改 x
+</code></pre>
+
+<p><code>x</code> 的值就是 <code>a</code>，且中间没有改写，可以直接用 <code>a</code> 替换 <code>x</code>：</p>
+
+<pre><code>y = a + c;</code></pre>
+
+<h5 id="dead-branch">不可达分支剪枝</h5>
+
+<pre><code>if (1 &gt; 2) {
+    ...
+}</code></pre>
+
+<p>条件恒假，这段分支永远不可达（不考虑漏洞利用的情况），应当直接剪去。</p>
+
+<h5 id="seq-over-branch">顺序语句代替分支</h5>
+
+<p>也就是条件表达式的优化：能用顺序语句表达的，就不保留分支结构，从而减少跳转、降低流水线冲刷的代价。</p>
+
+<h5 id="strength-reduce">强度削弱</h5>
+
+<p>用加法或位移代替乘法，用乘法代替除法，把代价高的乘除指令换成更廉价的等义运算。具体形态可以参考站内乘除法优化的文章。</p>
+
+<h5 id="math-transform">数学变换</h5>
+
+<p>下面这些表达式都是恒等式，不会生成运算指令，直接就是 <code>x = a</code>：</p>
+
+<pre><code>x = a + 0;
+x = a - 0;
+x = a * 1;
+x = a / 1;</code></pre>
+
+<p>稍复杂一点的：</p>
+
+<pre><code>x = a * y + b * y;   // 等价于 x = (a + b) * y;</code></pre>
+
+<p>后者只需要一次加法，比原来的两次乘法加一次加法更省。</p>
+
+<h5 id="code-hoist">代码外提</h5>
+
+<p>这种优化针对循环：循环体内不变的计算可以提到循环外，避免每轮重复执行。</p>
+
+<pre><code>while (x &gt; y / 2) {
+    ...   // 循环体内没有修改 y
+}</code></pre>
+
+<p>外提之后：</p>
+
+<pre><code>t = y / 2;
+while (x &gt; t) {
+    ...
+}</code></pre>
+
+<h4 id="target-code">目标代码生成阶段优化</h4>
+
+<p>到了目标代码生成阶段，优化开始与具体处理器的微架构绑定，常见方向有三类：流水线优化、分支优化、高速缓存（cache）优化。</p>
+
+<h5 id="pipeline-opt">流水线优化</h5>
+
+<p>一条指令的工作流程大致分为六步：</p>
+
+<ol>
+  <li><strong>取指令</strong> —— CPU 从高速缓存或内存中取机器码</li>
+  <li><strong>指令译码</strong> —— 分析指令的长度、功能和寻址方式</li>
+  <li><strong>按寻址方式确定操作数</strong> —— 操作数可以是寄存器、内存单元或者立即数</li>
+  <li><strong>取操作数</strong> —— 按操作数存放的位置取出数值，放进临时寄存器</li>
+  <li><strong>执行指令</strong> —— 由控制单元或运算单元完成规定的操作</li>
+  <li><strong>存放计算结果</strong></li>
+</ol>
+
+<p>其中取指令、译码、执行三步是必须的，其余步骤按指令功能决定是否执行。</p>
+
+<p>既然每条指令都要经过取指、译码、执行、回写这些步骤，处理器厂商便设计了多流水线结构：Intel 采用长流水线设计，ARM 采用多流水线设计。</p>
+
+<p>流水线优化主要要规避两类相关性（冒险）：</p>
+
+<ul>
+  <li><strong>指令相关性</strong>：后一条指令依赖前一条指令占用的硬件资源。相邻指令尽量不要同时使用同一种寄存器，否则会发生寄存器争用，影响并行效率。</li>
+  <li><strong>地址相关性</strong>：前一条指令需要访问并回写到某个地址，后续指令又访问同一地址，就会产生内存地址争用，同样影响并行效率。</li>
+</ul>
+
+<p>这类优化的前提仍然是不改变程序结果：如果流水线优化与结果正确性冲突，就必须放弃。</p>
+
+<h5 id="branch-opt">分支优化</h5>
+
+<p>分支优化是配合流水线工作的。处理器增加了分支目标缓冲器（BTB），在流水线中遇到分支结构时，用它预测并提前读取目标地址的指令。落到代码层面，主要做法是调整分支与循环的嵌套关系——例如循环嵌套时尽量把内层循环展开或调整到外层，减少分支跳转的次数。</p>
+
+<h5 id="cache-opt">高速缓存优化</h5>
+
+<p>现代操作系统的内存管理采用分段加分页的模式，页级管理是虚拟内存的基础。为了避免每次访问都要走多级页表转换地址，处理器用页表缓冲（TLB）存放长期命中的页表数据。</p>
+
+<p>优化特点：</p>
+
+<ol>
+  <li><strong>数据对齐</strong>：高速缓存不会保存虚拟地址的二进制低位，数据按缓存行对齐后，一次访问就能取到完整数据，减少跨行读取。</li>
+  <li><strong>数据集中</strong>：把访问次数多的数据放在一起，提高缓存命中率。</li>
+  <li><strong>减少体积</strong>：命中率高的代码应当减小体积，尽量放进高速缓存。</li>
+</ol>
+
+  </div>
+</article>
+
+<footer class="mk-footer">
+  <div class="mk-footer-brand"> RHODES ISLAND <span>://</span> SECURITY LAB <span>//</span> BLOG </div>
+  <div class="mk-footer-motto">&gt; 保持好奇 · 保持怀疑 · 保持学习</div>
+  <div class="mk-footer-links">
+    <a href="https://github.com/himobrine/wiki">GitHub</a>
+    <a href="../links.html">友情链接</a>
+    <a href="../index.html">Home</a>
+  </div>
+  <div class="mk-footer-copy">(c) 2026 // SECURITY BLOG</div></footer>
+
+<div class="mk-themedock" id="mkThemeDock">
+  <span class="mk-themedock-item active" data-theme="black">■</span>
+  <span class="mk-themedock-item" data-theme="white">□</span>
+  <span class="mk-themedock-item" data-theme="elysia">◇</span>
+  <span class="mk-themedock-item" data-theme="rei">▽</span>
+</div>
+
+<div class="mk-float-buttons">
+  <button class="mk-float-btn" id="mkThemeToggle" title="切换主题" aria-label="切换主题">■</button>
+  <button class="mk-float-btn" id="mkBackToTop" title="回到顶部" aria-label="回到顶部">⌃</button>
+</div>
+
+<div id="postReferences"></div>
+<div id="postBacklinks"></div>
+
+<div class="mk-graph-sidebar" id="mkGraphSidebar">
+  <div class="mk-graph-title"><a href="../graph.html">// 关系图谱</a></div>
+  <div id="graphContainer"></div>
+</div>
+
+<script src="../assets/posts-data.js"></script>
+<script src="../assets/post-tags.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../assets/backlinks.js"></script>
+</body>
+</html>

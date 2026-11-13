@@ -1873,6 +1873,20 @@ var POSTS_DATA = [
       tools: ["MinGW", "MSVC"]
     }
   },
+  {
+    title: "编译器优化手段总览：从中间代码到目标代码",
+    id: "compiler-optimization-tips",
+    references: ["cpp-compiler-optimize", "cpp-mul-optimize", "integer-division-optimize", "x86-conditional-jump"],
+    primary: "C/C++",
+    secondary: "基础",
+    date: "2026 // 11 / 10",
+    url: "posts/compiler-optimization-tips.html",
+    excerpt: "从逆向视角梳理编译器优化：四种优化方向与编译六阶段，十种通用优化手段（常量折叠、常量传播、公共子表达式、复写传播、剪枝、强度削弱、代码外提等），以及目标代码生成阶段的流水线、分支预测与高速缓存优化。",
+    tags: {
+      category: ["C/C++", "逆向"],
+      knowledge: ["编译优化", "流水线", "分支预测", "高速缓存"]
+    }
+  },
 ];
 
 // === Reference & Backlink Helpers ===
@@ -2215,6 +2229,8 @@ var TAG_COLORS = {
   "表达式短路": '8b5cf6',
   "三目运算符": '8b5cf6',
   "分支预测": '8b5cf6',
+  "流水线": '8b5cf6',
+  "高速缓存": '8b5cf6',
   "隐写": '8b5cf6',
   "题型分析": '8b5cf6',
   "魔数乘法": '8b5cf6',
