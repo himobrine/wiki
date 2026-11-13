@@ -38,7 +38,8 @@
     order.forEach(function (sec) {
       var arr = [].concat(t[sec] || []);
       arr.forEach(function (name) {
-        if (name && keep.indexOf(name) === -1) keep.push([name, sec]);
+        var dup = keep.some(function (pair) { return pair[0] === name; });
+        if (name && !dup) keep.push([name, sec]);
       });
     });
     if (!keep.length) return;

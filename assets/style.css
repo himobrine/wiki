@@ -583,7 +583,7 @@ body {
   transform: translateY(-50%);
   z-index: 50;
   width: 200px;
-  max-height: 78vh;
+  max-height: 80vh;
   display: flex;
   flex-direction: column;
   gap: var(--mk-space-sm);
@@ -602,7 +602,7 @@ body {
 .mk-relposts {
   flex: 0 1 auto;
   min-height: 0;
-  max-height: 26vh;
+  max-height: 24vh;
   display: flex;
   flex-direction: column;
   background: var(--mk-raised);
@@ -621,35 +621,40 @@ body {
   padding-bottom: var(--mk-space-xs);
   border-bottom: 1px solid var(--mk-rule);
 }
-/* 标签聚合行：全部展示，×N 表示关联到该标签的文章数 */
-.mk-relposts-tags {
-  flex: 0 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 6px;
-  margin-bottom: var(--mk-space-sm);
+/* 按 tag 分组的滚动区：组多时内部滚动，不挤压目录 */
+.mk-relposts-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
 }
+.mk-relposts-body::-webkit-scrollbar { width: 3px; }
+.mk-relposts-body::-webkit-scrollbar-thumb { background: var(--mk-rule-strong); }
+.mk-relposts-group { margin: 0 0 var(--mk-space-sm) 0; }
+.mk-relposts-group:last-child { margin-bottom: 0; }
+/* 组标题 = 标签本身，严格同 tag 才在一组 */
 .mk-relposts-tag {
-  font-size: 0.62rem;
+  display: block;
+  font-size: 0.64rem;
   line-height: 1.3;
+  letter-spacing: 0.04em;
   color: var(--tag-color, var(--mk-mute-deep));
   text-decoration: none;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .mk-relposts-tag:hover { text-decoration: underline; }
-.mk-relposts-tag-n { opacity: 0.55; margin-left: 1px; }
-/* 条目：单行标题，右侧渐隐；条目过多时本区内部滚动，不挤压目录 */
+.mk-relposts-count { opacity: 0.55; margin-left: 2px; }
+/* 条目：单行标题，右侧渐隐 */
 .mk-relposts-list {
   list-style: none;
-  margin: 0;
-  padding: 0;
-  flex: 0 1 auto;
+  margin: 2px 0 0 0;
+  padding: 0 0 0 8px;
+  border-left: 1px solid var(--mk-rule);
   min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
 }
-.mk-relposts-list::-webkit-scrollbar { width: 3px; }
-.mk-relposts-list::-webkit-scrollbar-thumb { background: var(--mk-rule-strong); }
 .mk-relposts-list li { margin: 0 0 2px 0; padding: 0; }
 .mk-relposts-list li:last-child { margin-bottom: 0; }
 .mk-relposts-link {

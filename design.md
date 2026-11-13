@@ -348,22 +348,26 @@ Breakpoints:
   <nav class="mk-toc">…</nav>          <!-- 原目录，搬进来后 position: static -->
   <section class="mk-relposts">
     <span class="mk-relposts-title">// RELATED</span>
-    <div class="mk-relposts-tags">     <!-- 标签聚合行 -->
-      <a class="mk-relposts-tag">#C/C++<span class="mk-relposts-tag-n">×3</span></a>
+    <div class="mk-relposts-body">     <!-- 组多时本区内部滚动 -->
+      <div class="mk-relposts-group">
+        <a class="mk-relposts-tag">#C/C++<span class="mk-relposts-count">·3</span></a>
+        <ul class="mk-relposts-list">
+          <li><a class="mk-relposts-link">↔ 揭秘x86条件转移指令精髓</a></li>
+        </ul>
+      </div>
     </div>
-    <ul class="mk-relposts-list">
-      <li><a class="mk-relposts-link">↔ 揭秘x86条件转移指令精髓</a></li>
-    </ul>
   </section>
 </aside>
 ```
 
-- 列容器：`position: fixed`，宽 200px，`max-height: 78vh`，`display: flex` 纵向排列，`gap: var(--mk-space-sm)`
+- 列容器：`position: fixed`，宽 200px，`max-height: 80vh`，`display: flex` 纵向排列，`gap: var(--mk-space-sm)`
 - 目录：`flex: 1 1 auto; min-height: 0; overflow-y: auto` —— 优先保证目录完整，过长才自身滚动
-- `// RELATED`：`flex: 0 1 auto; max-height: 26vh`，内部列表可滚动（3px 细滚动条，同目录）
-- 相关文章规则：按标签权重打分（`category:1 / knowledge:3 / tools:2`，与图谱连边一致）+ 引用 / 反链关系 `+5`，取 **Top 3**，同分按日期倒序；有引用关系的条目以 `↔` 前缀标识
-- 条目：单行标题，`white-space: nowrap` + 右侧 `mask-image` 渐隐（不使用省略号）
-- 标签聚合：把各条目共享的标签合并到区块头部的标签行统一展示，去重后全部列出，`×N` 为该标签关联到的文章数；颜色取 `TAG_COLORS`
+- `// RELATED`：`flex: 0 1 auto; max-height: 24vh`，内部 `.mk-relposts-body` 可滚动（3px 细滚动条，同目录）
+- 分组规则：**按 tag 分组，分组键严格等于 tag 字符串**（不做模糊 / 语义合并）。当前文章的每个 tag 各成一组，组内候选为全站其他带该 tag 的文章
+- 组内排序：按标签权重打分（`category:1 / knowledge:3 / tools:2`，与图谱连边一致）+ 引用 / 反链关系 `+5`，取前 **3** 篇，同分按日期倒序；有引用关系的条目以 `↔` 前缀标识
+- 组间排序：按组内最高分降序，同分时候选文章多的靠前，再按 tag 名
+- 组标题：`#tag · N`（N = 实际展示的篇数，该 tag 全站不足 3 篇时显示实际数量），颜色取 `TAG_COLORS`，点击进入标签归档
+- 条目：单行标题，`white-space: nowrap` + 右侧 `mask-image` 渐隐（不使用省略号）；同一篇文章可以出现在多个 tag 组（按 tag 聚合的正常结果），组内不重复
 - 断点：`≤1200px` 整列 `display: none`（与目录一致）；JS 未执行时不生成该列，目录保持原有的独立固定定位
 
 ### 5.9 Footer

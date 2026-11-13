@@ -10,7 +10,7 @@ var POSTS_DATA = [
     excerpt: "upload-labs 是一个使用 php 语言编写的文件上传漏洞靶场，本文介绍 Docker 和 Windows 两种搭建方式。",
     tags: {
       category: ["靶场搭建", "文件上传"],
-      knowledge: ["文件上传漏洞", "靶场搭建"],
+      knowledge: ["文件上传", "靶场搭建"],
       tools: ["Docker", "phpstudy"]
     }
   },
@@ -700,7 +700,7 @@ var POSTS_DATA = [
     excerpt: "upload-labs Pass-11 和 Pass-12 通关教程：%00截断（GET，PHP<5.3.4）、POST 00截断修改 hex，以及 PHP 版本切换方法。",
     tags: {
       category: ["Web安全", "upload-labs"],
-      knowledge: ["文件上传", "%00截断", "数组绕过"],
+      knowledge: ["文件上传", "00截断", "数组绕过"],
       tools: ["Burp Suite"]
     }
   },
@@ -835,7 +835,7 @@ var POSTS_DATA = [
     excerpt: "VulnHub 靶机 Matrix-Breakout 2 Morpheus 渗透教程，涵盖信息收集（lansee、nmap、ffuf 目录爆破）、graffiti.php 文件写入漏洞上传 webshell、蚁剑连接、反弹 shell、隐藏图片 binwalk 分析、CVE-2022-0847 Dirty Pipe 提权获取 root flag。",
     tags: {
       category: ["渗透测试", "Web安全"],
-      knowledge: ["文件写入", "binwalk", "DirtyPipe"],
+      knowledge: ["任意文件写入", "binwalk", "DirtyPipe提权"],
       tools: ["nmap", "ffuf", "binwalk", "蚁剑"]
     }
   },
@@ -850,7 +850,7 @@ var POSTS_DATA = [
     excerpt: "VulnHub 靶机 Red: 1 渗透教程，涵盖信息收集（arp-scan、nmap 端口扫描）、域名绑定 redrocks.win、gobuster 后门扫描发现 NetworkFileManagerPHP WebShell、后门利用与反弹 Shell、pspy64s 监控后台进程、supersecretfileuc.c 提权获取 root flag。",
     tags: {
       category: ["渗透测试", "Web安全"],
-      knowledge: ["WebShell", "pspy", "提权"],
+      knowledge: ["Webshell", "pspy", "提权"],
       tools: ["nmap", "gobuster", "arp-scan"]
     }
   },
@@ -925,7 +925,7 @@ var POSTS_DATA = [
     excerpt: "VulnHub 靶机 Empire LupinOne 渗透教程，涵盖信息收集（robots.txt 隐藏目录）、逐层目录爆破（dirb/wfuzz/ffuf）、BASE58 编码 SSH 私钥解码、john 爆破、Python 模块劫持提权、pip 恶意 setup.py root 提权。",
     tags: {
       category: ["渗透测试", "Web安全"],
-      knowledge: ["BASE58", "SSH私钥", "模块劫持", "pip提权"],
+      knowledge: ["BASE58", "SSH密钥", "模块劫持", "pip提权"],
       tools: ["nmap", "John", "ssh2john", "wfuzz", "dirb", "arp-scan"]
     }
   },
@@ -940,7 +940,7 @@ var POSTS_DATA = [
     excerpt: "VulnHub 靶机 Deathnote 渗透教程，涵盖信息收集（robots.txt 域名绑定）、WordPress 用户名枚举与密码爆破（wpscan+cewl）、dirb 目录扫描、hydra SSH 爆破、OoK 解码与 base64 解码提权至 root。",
     tags: {
       category: ["渗透测试", "Web安全"],
-      knowledge: ["WordPress", "用户枚举", "密码爆破"],
+      knowledge: ["WordPress", "用户名枚举", "密码爆破"],
       tools: ["nmap", "hydra", "dirb", "WPScan", "CeWL", "arp-scan"]
     }
   },
@@ -955,7 +955,7 @@ var POSTS_DATA = [
     excerpt: "VulnHub 靶机 DarkHole_2 渗透教程，涵盖 Git 源码泄露恢复历史凭证、SQL 注入（sqlmap 枚举 SSH 凭证）、本地 webshell 发现与 RCE、反弹 Shell、信息收集提权至 root。",
     tags: {
       category: ["渗透测试", "Web安全"],
-      knowledge: ["Git源码泄露", "SQL注入", "webshell"],
+      knowledge: ["Git源码泄露", "SQL注入", "Webshell"],
       tools: ["nmap", "sqlmap", "arp-scan"]
     }
   },
@@ -1000,7 +1000,7 @@ var POSTS_DATA = [
     excerpt: "VulnHub 靶机 EvilBox-One 渗透教程，涵盖 ARP 扫描、nmap 端口扫描、ffuf 参数爆破、LFI 任意文件读取 SSH 私钥、John 爆破密钥、SSH 登录及 /etc/passwd 可写提权获取 root flag。",
     tags: {
       category: ["渗透测试", "Web安全"],
-      knowledge: ["LFI", "SSH私钥", "提权"],
+      knowledge: ["LFI", "SSH密钥", "提权"],
       tools: ["nmap", "John", "nikto", "ssh2john", "ffuf", "arp-scan"]
     }
   },
@@ -1015,7 +1015,7 @@ var POSTS_DATA = [
     excerpt: "VulnHub 靶机 Brainpan 渗透教程，涵盖 ARP 扫描、nmap 端口/版本/漏洞扫描、dirb 目录枚举、brainpan.exe 缓冲区溢出漏洞分析（Immunity Debugger 偏移量计算/坏字符排查/JMP ESP 定位）、msfvenom shellcode 生成、反弹 Shell 及 sudo anansi_util 提权获取 root flag。",
     tags: {
       category: ["渗透测试", "Web安全"],
-      knowledge: ["缓冲区溢出", "Immunity", "shellcode", "提权"],
+      knowledge: ["缓冲区溢出", "shellcode", "提权"],
       tools: ["nmap", "dirb", "msfvenom", "arp-scan", "Immunity Debugger", "Metasploit"]
     }
   },
@@ -1060,7 +1060,7 @@ var POSTS_DATA = [
     excerpt: "VulnHub 靶机 DoubleTrouble 渗透教程（双靶场）。Part1：ARP 扫描、nmap 端口/服务/漏洞扫描、dirsearch 目录枚举、steghide 图片隐写爆破、qdPM 文件上传反弹 Shell、awk 提权获取 root、发现第二台 ova 靶机。Part2：ARP 扫描、nmap 扫描、SQL 注入 sqlmap 脱库获取凭证、SSH 登录、DirtyCow 内核提权获取 root flag。",
     tags: {
       category: ["渗透测试", "Web安全"],
-      knowledge: ["隐写", "sqlmap", "DirtyCow提权"],
+      knowledge: ["隐写", "sqlmap", "脏牛提权"],
       tools: ["nmap", "dirsearch", "sqlmap", "searchsploit", "Steghide", "arp-scan"]
     }
   },
@@ -1226,7 +1226,7 @@ var POSTS_DATA = [
     tags: {
       category: ["渗透测试", "Web安全"],
       knowledge: ["WordPress插件", "LFI", "SMB"],
-      tools: ["wpscan"]
+      tools: ["WPScan"]
     }
   },
   {
@@ -1420,7 +1420,7 @@ var POSTS_DATA = [
     excerpt: "VulnHub 靶机 De-ICE_S2.100 渗透教程，涵盖主机发现、端口扫描、SMTP 用户枚举、目录爆破获取凭证、SSH 登录、邮件分析获取密码及 vi sudo 提权获取 root flag。",
     tags: {
       category: ["渗透测试", "Web安全"],
-      knowledge: ["SMTP枚举", "SSH爆破", "vi提权"],
+      knowledge: ["SMTP枚举", "SSH爆破", "vim提权"],
       tools: ["nmap", "dirb"]
     }
   },
@@ -2018,10 +2018,8 @@ var TAG_COLORS = {
   "sqlmap": '00d4ff',
   "ssh2john": '00d4ff',
   "wfuzz": '00d4ff',
-  "wpscan": '00d4ff',
   "x64dbg": '00d4ff',
   "蚁剑": '00d4ff',
-  "%00截断": '8b5cf6',
   "/etc/passwd提权": '8b5cf6',
   "00截断": '8b5cf6',
   "AES": '8b5cf6',
@@ -2046,8 +2044,6 @@ var TAG_COLORS = {
   "Cookie伪造": '8b5cf6',
   "CrackMe": '8b5cf6',
   "DVWA部署": '8b5cf6',
-  "DirtyCow提权": '8b5cf6',
-  "DirtyPipe": '8b5cf6',
   "DirtyPipe提权": '8b5cf6',
   "Docker提权": '8b5cf6',
   "Docker逃逸": '8b5cf6',
@@ -2059,7 +2055,6 @@ var TAG_COLORS = {
   "GDB提权": '8b5cf6',
   "Git源码泄露": '8b5cf6',
   "IDA逆向": '8b5cf6',
-  "Immunity": '8b5cf6',
   "JSONP": '8b5cf6',
   "Keras": '8b5cf6',
   "LFI": '8b5cf6',
@@ -2094,7 +2089,6 @@ var TAG_COLORS = {
   "SSH密钥": '8b5cf6',
   "SSH爆破": '8b5cf6',
   "SSH登录": '8b5cf6',
-  "SSH私钥": '8b5cf6',
   "SSTI": '8b5cf6',
   "SUID提权": '8b5cf6',
   "Session预测": '8b5cf6',
@@ -2109,7 +2103,6 @@ var TAG_COLORS = {
   "Vulhub": '8b5cf6',
   "WAF绕过": '8b5cf6',
   "WAR后门": '8b5cf6',
-  "WebShell": '8b5cf6',
   "Webmin": '8b5cf6',
   "Webshell": '8b5cf6',
   "Windows启动流程": '8b5cf6',
@@ -2133,9 +2126,7 @@ var TAG_COLORS = {
   "sudo find提权": '8b5cf6',
   "sudo滥用": '8b5cf6',
   "vim提权": '8b5cf6',
-  "vi提权": '8b5cf6',
   "vptr": '8b5cf6',
-  "webshell": '8b5cf6',
   "一句话木马": '8b5cf6',
   "上传Shell": '8b5cf6',
   "乘法优化": '8b5cf6',
@@ -2180,8 +2171,6 @@ var TAG_COLORS = {
   "数据投毒": '8b5cf6',
   "数据类型": '8b5cf6',
   "数组绕过": '8b5cf6',
-  "文件上传漏洞": '8b5cf6',
-  "文件写入": '8b5cf6',
   "文件头绕过": '8b5cf6',
   "断点": '8b5cf6',
   "日志污染": '8b5cf6',
@@ -2198,7 +2187,6 @@ var TAG_COLORS = {
   "环境变量提权": '8b5cf6',
   "环境变量泄露": '8b5cf6',
   "用户名枚举": '8b5cf6',
-  "用户枚举": '8b5cf6',
   "百度识图": '8b5cf6',
   "目录扫描": '8b5cf6',
   "离散对数": '8b5cf6',
