@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>位运算揭秘：左右移与符号位陷阱 - 信息安全实验室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;family=Albert+Sans:wght@400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;family=Albert+Sans:wght@400;500;600&amp;display=swap"></noscript>
+<link rel="stylesheet" href="../assets/style.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="../assets/style.css"></noscript>
+</head>
+<body>
+<div class="mk-scanline"></div>
+<div class="mk-container">
+
+<div class="mk-brand fade-up">
+  <span class="mk-mark"></span>
+  <span class="mk-wordmark">// HIMOBRINE</span>
+</div>
+
+<div id="mkNavSentinel"></div>
+
+<div class="mk-nav-wrap" id="mkNavWrap">
+  <nav class="mk-nav">
+    <a href="../index.html" class="mk-nav-link">首页</a>
+    <a href="../tags/list.html?tag=漏洞分析" class="mk-nav-link">漏洞分析</a>
+    <a href="../tags/list.html?tag=安全工具" class="mk-nav-link">安全工具</a>
+    <a href="../tags/list.html?tag=学习笔记" class="mk-nav-link">学习笔记</a>
+    <a href="../tags/list.html?tag=逆向" class="mk-nav-link">逆向</a>
+    <a href="../tags/list.html?tag=调试" class="mk-nav-link">调试</a>
+    <a href="../tags/list.html" class="mk-nav-link">标签归档</a>
+  </nav>
+</div>
+
+<a href="../index.html" class="mk-back-link">[ &larr; ] BACK TO HOME</a>
+
+<article class="mk-bento-tile">
+  <div class="mk-post-date">2026 // 11 / 12</div>
+  <div class="mk-post-title">位运算揭秘：左右移与符号位陷阱</div>
+  <div class="mk-post-tags"></div>
+
+  <div class="mk-post-content" >
+
+<nav class="mk-toc">
+  <span class="mk-toc-title">// 目录</span>
+  <ul>
+    <li class="toc-h4"><a href="#overview">位运算操作符</a></li>
+    <li class="toc-h4"><a href="#code">示例代码</a></li>
+    <li class="toc-h4"><a href="#asm">MSVC 汇编</a></li>
+    <li class="toc-h4"><a href="#sar-vs-shr">有符号与无符号右移</a></li>
+  </ul>
+</nav>
+
+<h4 id="overview">位运算操作符</h4>
+
+<p>对二进制数据直接进行的运算就是位运算。C/C++ 中常用的操作符如下：</p>
+
+<ul>
+  <li><code>&lt;&lt;</code>：左移运算，最高位左移到 CF 中，最低位补 0。</li>
+  <li><code>&gt;&gt;</code>：右移运算，最低位右移到 CF 中；最高位补 0 还是补符号位，取决于操作数是否有符号（见后文）。</li>
+  <li><code>|</code>：位或运算，两个数的相同位上只要有一个 1，结果就是 1。</li>
+  <li><code>&amp;</code>：位与运算，两个数的相同位上只有同时为 1，结果才是 1。</li>
+  <li><code>^</code>：异或运算，两个数的相同位上取值相同为 0，不同为 1。</li>
+  <li><code>~</code>：取反运算，把操作数每一位上的 1 变 0、0 变 1。</li>
+</ul>
+
+<h4 id="code">示例代码</h4>
+
+<p>下面的例子同时用了有符号的 <code>argc</code> 和无符号的 <code>n</code>，把两类操作数混在了一起：</p>
+
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(int argc, char* argv[]){
+    argc = argc &lt;&lt; 3;
+    argc = argc &gt;&gt; 5;
+    argc = argc | 0xffff0000;
+    argc = argc &amp; 0x0000ffff;
+    argc = argc ^ 0xffff0000;
+    argc = ~argc;
+
+    unsigned int n = argc;
+    n &lt;&lt;= 3;
+    n &gt;&gt;= 5;
+    return 0;
+}</code></pre>
+
+<h4 id="asm">MSVC 汇编</h4>
+
+<pre><code>main(int, char**):
+    push   %rbp
+    mov    %rsp,%rbp
+    sub    $0x30,%rsp
+    mov    %ecx,0x10(%rbp)
+    mov    %rdx,0x18(%rbp)
+    call   0x7ff746251817             ; &lt;__main&gt;
+    shll   $0x3,0x10(%rbp)
+    sarl   $0x5,0x10(%rbp)
+    mov    0x10(%rbp),%eax
+    or     $0xffff0000,%eax
+    mov    %eax,0x10(%rbp)
+    andl   $0xffff,0x10(%rbp)
+    mov    0x10(%rbp),%eax
+    xor    $0xffff0000,%eax
+    mov    %eax,0x10(%rbp)
+    notl   0x10(%rbp)
+    mov    0x10(%rbp),%eax
+    mov    %eax,-0x4(%rbp)
+    shll   $0x3,-0x4(%rbp)
+    shrl   $0x5,-0x4(%rbp)
+    mov    $0x0,%eax
+    add    $0x30,%rsp
+    pop    %rbp
+    ret</code></pre>
+
+<p>其他编译器生成的代码与之类似，这类运算本身没有什么可优化的空间。</p>
+
+<h4 id="sar-vs-shr">有符号与无符号右移</h4>
+
+<p>整段汇编里真正需要注意的是右移：有符号数对应的指令是 <code>sar</code>（算术右移），移位时保留符号位，高位用原符号位填充；无符号数不需要符号位，直接用 <code>shr</code>（逻辑右移），高位一律补 0。</p>
+
+<p>这也正是示例代码把有符号 <code>argc</code> 和无符号 <code>n</code> 混在一起的原因：同一份「右移」写法，在两类类型上语义并不相同。混用有符号 / 无符号整型做位操作，轻则得到与预期相反的结果，重则触发未定义行为——无论是写算法还是逆向时还原源码，都要先看清操作数的类型再判断指令含义。</p>
+
+  </div>
+</article>
+
+<footer class="mk-footer">
+  <div class="mk-footer-brand"> RHODES ISLAND <span>://</span> SECURITY LAB <span>//</span> BLOG </div>
+  <div class="mk-footer-motto">&gt; 保持好奇 · 保持怀疑 · 保持学习</div>
+  <div class="mk-footer-links">
+    <a href="https://github.com/himobrine/wiki">GitHub</a>
+    <a href="../links.html">友情链接</a>
+    <a href="../index.html">Home</a>
+  </div>
+  <div class="mk-footer-copy">(c) 2026 // SECURITY BLOG</div></footer>
+
+<div class="mk-themedock" id="mkThemeDock">
+  <span class="mk-themedock-item active" data-theme="black">■</span>
+  <span class="mk-themedock-item" data-theme="white">□</span>
+  <span class="mk-themedock-item" data-theme="elysia">◇</span>
+  <span class="mk-themedock-item" data-theme="rei">▽</span>
+</div>
+
+<div class="mk-float-buttons">
+  <button class="mk-float-btn" id="mkThemeToggle" title="切换主题" aria-label="切换主题">■</button>
+  <button class="mk-float-btn" id="mkBackToTop" title="回到顶部" aria-label="回到顶部">⌃</button>
+</div>
+
+<div id="postReferences"></div>
+<div id="postBacklinks"></div>
+
+<div class="mk-graph-sidebar" id="mkGraphSidebar">
+  <div class="mk-graph-title"><a href="../graph.html">// 关系图谱</a></div>
+  <div id="graphContainer"></div>
+</div>
+
+<script src="../assets/posts-data.js"></script>
+<script src="../assets/post-tags.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../assets/backlinks.js"></script>
+</body>
+</html>

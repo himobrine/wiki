@@ -1887,6 +1887,21 @@ var POSTS_DATA = [
       knowledge: ["编译优化", "流水线", "分支预测", "高速缓存"]
     }
   },
+  {
+    title: "位运算揭秘：左右移与符号位陷阱",
+    id: "bitwise-shift-sign-trap",
+    references: ["integer-division-optimize", "integer-overflow-carry", "compiler-optimization-tips"],
+    primary: "C/C++",
+    secondary: "基础",
+    date: "2026 // 11 / 12",
+    url: "posts/bitwise-shift-sign-trap.html",
+    excerpt: "解析 C/C++ 左右移运算的底层行为：有符号数右移编译为 sar 并保留符号位，无符号数右移编译为 shr 并在高位补 0；通过 MSVC 汇编对比说明有符号/无符号混用进行位操作时的未定义行为与逻辑陷阱。",
+    tags: {
+      category: ["C/C++", "逆向"],
+      knowledge: ["位运算", "移位", "符号位", "汇编"],
+      tools: ["MSVC"]
+    }
+  },
 ];
 
 // === Reference & Backlink Helpers ===
@@ -2231,6 +2246,9 @@ var TAG_COLORS = {
   "分支预测": '8b5cf6',
   "流水线": '8b5cf6',
   "高速缓存": '8b5cf6',
+  "位运算": '8b5cf6',
+  "移位": '8b5cf6',
+  "符号位": '8b5cf6',
   "隐写": '8b5cf6',
   "题型分析": '8b5cf6',
   "魔数乘法": '8b5cf6',
