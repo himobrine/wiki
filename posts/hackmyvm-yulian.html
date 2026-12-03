@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HackMyVM 靶机 Yulian 渗透笔记 - 信息安全实验室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;family=Albert+Sans:wght@400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;family=Albert+Sans:wght@400;500;600&amp;display=swap"></noscript>
+<link rel="stylesheet" href="../assets/style.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="../assets/style.css"></noscript>
+</head>
+<body>
+<div class="mk-scanline"></div>
+<div class="mk-container">
+
+<div class="mk-brand fade-up">
+  <span class="mk-mark"></span>
+  <span class="mk-wordmark">// HIMOBRINE</span>
+</div>
+
+<div id="mkNavSentinel"></div>
+
+<div class="mk-nav-wrap" id="mkNavWrap">
+  <nav class="mk-nav">
+    <a href="../index.html" class="mk-nav-link">首页</a>
+    <a href="../tags/list.html?tag=漏洞分析" class="mk-nav-link">漏洞分析</a>
+    <a href="../tags/list.html?tag=安全工具" class="mk-nav-link">安全工具</a>
+    <a href="../tags/list.html?tag=学习笔记" class="mk-nav-link">学习笔记</a>
+    <a href="../tags/list.html?tag=逆向" class="mk-nav-link">逆向</a>
+    <a href="../tags/list.html?tag=调试" class="mk-nav-link">调试</a>
+    <a href="../tags/list.html" class="mk-nav-link">标签归档</a>
+  </nav>
+</div>
+
+<a href="../index.html" class="mk-back-link">[ &larr; ] BACK TO HOME</a>
+
+<article class="mk-bento-tile">
+  <div class="mk-post-date">2026 // 12 / 03</div>
+  <div class="mk-post-title">HackMyVM 靶机 Yulian 渗透笔记</div>
+  <div class="mk-post-tags"></div>
+
+  <div class="mk-post-content" >
+
+<nav class="mk-toc">
+  <span class="mk-toc-title">// 目录</span>
+  <ul>
+    <li class="toc-h4"><a href="#info">基础信息</a></li>
+    <li class="toc-h4"><a href="#recon">信息收集</a>
+      <ul>
+        <li class="toc-h5"><a href="#discover">靶机发现</a></li>
+        <li class="toc-h5"><a href="#scan">端口与服务</a></li>
+        <li class="toc-h5"><a href="#cookie">目录与 Cookie</a></li>
+      </ul>
+    </li>
+    <li class="toc-h4"><a href="#elf">有价值的 ELF</a></li>
+    <li class="toc-h4"><a href="#reverse">逆向</a>
+      <ul>
+        <li class="toc-h5"><a href="#unpack">Spring Boot 解包</a></li>
+        <li class="toc-h5"><a href="#jadx">jadx 反编译</a></li>
+        <li class="toc-h5"><a href="#cc6">CommonsCollections 反序列化</a></li>
+      </ul>
+    </li>
+    <li class="toc-h4"><a href="#intranet">内网</a>
+      <ul>
+        <li class="toc-h5"><a href="#docker">Docker 网段</a></li>
+        <li class="toc-h5"><a href="#forward">端口转发</a></li>
+        <li class="toc-h5"><a href="#ssh">SSH 爆破</a></li>
+      </ul>
+    </li>
+    <li class="toc-h4"><a href="#sftp">SFTP 取文件</a></li>
+    <li class="toc-h4"><a href="#xtea">XTEA 解密</a></li>
+    <li class="toc-h4"><a href="#privesc">提权</a>
+      <ul>
+        <li class="toc-h5"><a href="#bbsuid">bbsuid 逆向</a></li>
+        <li class="toc-h5"><a href="#root">环境变量劫持</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+<h4 id="info">基础信息</h4>
+
+<table>
+  <thead>
+    <tr><th>项目</th><th>内容</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>靶机</td><td>Yulian</td></tr>
+    <tr><td>平台</td><td>HackMyVM</td></tr>
+    <tr><td>下载地址</td><td><a href="https://hackmyvm.eu/machine/Yulian">hackmyvm.eu/machine/Yulian</a></td></tr>
+    <tr><td>官方评分</td><td>5.0</td></tr>
+  </tbody>
+</table>
+
+<h4 id="recon">信息收集</h4>
+
+<p>往后不管靶机有没有直接给出 IP，我都会多做一步主机发现。</p>
+
+<h5 id="discover">靶机发现</h5>
+
+<p><img loading="lazy" src="../assets/yulian_image001.png" alt="靶机发现"></p>
+
+<p>目标是 <code>.145</code>。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image002.png" alt="确认目标 IP"></p>
+
+<p>这次用了个新工具。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image003.png" alt="新工具"></p>
+<p><img loading="lazy" src="../assets/yulian_image004.png" alt="新工具扫描结果"></p>
+
+<p>注意这个工具只能探测端口。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image005.png" alt="端口探测"></p>
+
+<p>接下来还是老套路。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image006.png" alt="端口扫描结果"></p>
+
+<h5 id="scan">端口与服务</h5>
+
+<p>8080 端口有登录页面，先看看能不能访问。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image007.png" alt="8080 登录页"></p>
+<p><img loading="lazy" src="../assets/yulian_image008.png" alt="访问 8080 页面"></p>
+
+<p>这个是 Spring Boot。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image009.png" alt="识别为 Spring Boot"></p>
+
+<p>没线索就先爆一下目录，再看看 80 端口，在页面源码里能看到一些东西。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image010.png" alt="页面源码里的线索"></p>
+
+<p>这里暴露出来的是端口。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image011.png" alt="源码中暴露的端口"></p>
+
+<p>目录爆破完成。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image012.png" alt="目录爆破结果"></p>
+
+<h5 id="cookie">目录与 Cookie</h5>
+
+<p>啥都没有就继续扫，先拿 Cookie。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image013.png" alt="获取 Cookie"></p>
+
+<p>相关的响应都看一遍。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image014.png" alt="查看响应"></p>
+<p><img loading="lazy" src="../assets/yulian_image015.png" alt="查看响应内容"></p>
+
+<p>重点关注 HTTP 状态码。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image016.png" alt="HTTP 状态码"></p>
+
+<p>试着看能不能直接找到 flag。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image017.png" alt="尝试寻找 flag"></p>
+
+<p>OK，user 的 flag 搞定。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image018.png" alt="拿到 user flag"></p>
+
+<p>那再看一下密码。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image019.png" alt="查看密码文件"></p>
+
+<p>看不了，没有权限。那就回到网站继续收集信息。</p>
+
+<h4 id="elf">有价值的 ELF</h4>
+
+<p><img loading="lazy" src="../assets/yulian_image020.png" alt="文件列表"></p>
+<p><img loading="lazy" src="../assets/yulian_image021.png" alt="目录内容"></p>
+<p><img loading="lazy" src="../assets/yulian_image022.png" alt="可疑 ELF"></p>
+
+<p>到这里应该把 Java 包下载下来。你会问它在哪？不用猜，问 AI 就好。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image023.png" alt="定位 Java 包"></p>
+
+<p><code>cwd</code> 软链接失效的时候，可以用 <code>/proc/&lt;pid&gt;/maps</code> 找进程真正加载的文件路径。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image024.png" alt="用 maps 定位"></p>
+
+<p>用正则筛出来。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image025.png" alt="正则匹配路径"></p>
+
+<p>app 试过了没下载下来？哦，文件名弄错了。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image026.png" alt="下载 Java 包"></p>
+
+<p>接下来做代码审计，然后开始逆向。</p>
+
+<h4 id="reverse">逆向</h4>
+
+<h5 id="unpack">Spring Boot 解包</h5>
+
+<p>既然是 Spring Boot，结构就是固定的，直接解压即可，代码都在 <code>classes</code> 目录里。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image027.png" alt="解压 Spring Boot"></p>
+<p><img loading="lazy" src="../assets/yulian_image028.png" alt="classes 目录"></p>
+
+<p>这里没有找到 <code>org</code> 目录。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image029.png" alt="目录结构"></p>
+
+<h5 id="jadx">jadx 反编译</h5>
+
+<p>emm，这不是明示吗？看一下。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image030.png" alt="jadx 打开 jar"></p>
+
+<p>看到关键代码了。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image031.png" alt="关键代码"></p>
+
+<h5 id="cc6">CommonsCollections 反序列化</h5>
+
+<p><strong>问题就在这里</strong>：接口直接接收 POST 数据，丢进 <code>ObjectInputStream</code> 做反序列化，中间没有任何过滤。补充一点原理：<code>readObject()</code> 会按序列化流中的类描述实例化对象并调用其 <code>readObject</code>，只要 classpath 里存在可用的 gadget 链，就能在反序列化阶段执行任意代码——所以生产环境必须做类白名单。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image032.png" alt="反序列化入口代码"></p>
+
+<p>利用之前需要先找一下有没有能用的依赖库。</p>
+
+<p>这里可以用 <code>commons-collections-3.2.1.jar</code> 这个包，再准备一个新工具 <code>ysoserial-all.jar</code>（GitHub 上自行下载），打老本行 CC6。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image033.png" alt="依赖库列表"></p>
+<p><img loading="lazy" src="../assets/yulian_image034.png" alt="ysoserial CC6"></p>
+
+<p>由于已经是第二天了，需要重新登录，8080 要带上 <code>nok</code> 才能进（第一天不知道为什么触发的），这里补上。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image035.png" alt="重新登录 8080"></p>
+
+<p>这样方便一点。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image036.png" alt="登录参数"></p>
+
+<p>挺麻烦，连接自己断掉了。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image037.png" alt="连接中断"></p>
+
+<p>好了，<code>/bin/sh</code> 有问题。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image038.png" alt="/bin/sh 执行失败"></p>
+
+<p>换一种 payload 就好。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image039.png" alt="更换 payload"></p>
+<p><img loading="lazy" src="../assets/yulian_image040.png" alt="反弹 shell"></p>
+<p><img loading="lazy" src="../assets/yulian_image041.png" alt="反弹 shell 成功"></p>
+
+<p>这个感觉有点像虚拟环境，看一下端口。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image042.png" alt="查看端口"></p>
+<p><img loading="lazy" src="../assets/yulian_image043.png" alt="端口信息"></p>
+
+<p>那要搬工具。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image044.png" alt="上传工具"></p>
+<p><img loading="lazy" src="../assets/yulian_image045.png" alt="工具就绪"></p>
+
+<p>扫一下，应该还有东西。不对，<code>arp-scan</code> 要密码，那还是用 fscan 吧。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image046.png" alt="arp-scan 需要密码"></p>
+
+<p>试一下内置的扫描办法，这个只是测试。那个还在测试，我就先搬工具了。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image047.png" alt="内置扫描"></p>
+<p><img loading="lazy" src="../assets/yulian_image048.png" alt="搬运工具"></p>
+
+<h4 id="intranet">内网</h4>
+
+<h5 id="docker">Docker 网段</h5>
+
+<p><img loading="lazy" src="../assets/yulian_image049.png" alt="内网探测"></p>
+
+<p><code>172.17.0.1</code> 应该是宿主机，<code>172.17.0.2</code> 是另一个容器，<code>172.17.0.3</code> 就是 8080 那个。补充一句：<code>172.17.0.0/16</code> 是 Docker 默认 bridge 网段，<code>.1</code> 通常是网关，容器之间可以直接互通。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image050.png" alt="内网主机"></p>
+
+<p>看了一下 <code>172.17.0.2</code> 的 Web，思路就是要爆破；爆破的话就是 SSH，做一个端口转发（内网穿透）。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image051.png" alt="172.17.0.2 的 Web"></p>
+
+<h5 id="forward">端口转发</h5>
+
+<p><img loading="lazy" src="../assets/yulian_image052.png" alt="端口转发"></p>
+<p><img loading="lazy" src="../assets/yulian_image053.png" alt="隧道建立"></p>
+
+<p>搞定，接下来。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image054.png" alt="隧道连通"></p>
+<p><img loading="lazy" src="../assets/yulian_image055.png" alt="测试连接"></p>
+
+<p>测试一下。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image056.png" alt="测试结果"></p>
+
+<h5 id="ssh">SSH 爆破</h5>
+
+<p>OK，直接搞。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image057.png" alt="开始爆破"></p>
+
+<p>量太大，换成 500 的字典。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image058.png" alt="切换字典"></p>
+
+<p>这个字典来自 <code>SecLists/master/Passwords/Common-Credentials</code>。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image059.png" alt="SecLists 字典"></p>
+
+<p>登入。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image060.png" alt="SSH 登录"></p>
+<p><img loading="lazy" src="../assets/yulian_image061.png" alt="登录成功"></p>
+<p><img loading="lazy" src="../assets/yulian_image062.png" alt="用户信息"></p>
+
+<p>还在 Docker 里。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image063.png" alt="Docker 环境"></p>
+<p><img loading="lazy" src="../assets/yulian_image064.png" alt="容器信息"></p>
+
+<p>好扎眼，到时候看看（这个也不是公开的工具）。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image065.png" alt="可疑文件"></p>
+
+<p>应该就这两个了。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image066.png" alt="两个文件"></p>
+
+<h4 id="sftp">SFTP 取文件</h4>
+
+<p>这里面有 sftp，登进去账号密码是一样的，把要的文件拖下来。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image067.png" alt="sftp 登录"></p>
+<p><img loading="lazy" src="../assets/yulian_image068.png" alt="拖取文件"></p>
+
+<p>用 Ghidra 分析一下。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image069.png" alt="Ghidra 打开"></p>
+<p><img loading="lazy" src="../assets/yulian_image070.png" alt="Ghidra 反编译"></p>
+
+<p>输出了一个 outfile，还有密钥。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image071.png" alt="输出文件"></p>
+<p><img loading="lazy" src="../assets/yulian_image072.png" alt="密钥"></p>
+
+<p>这里缺少一个 output，找一下，bin 下面的是空的。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image073.png" alt="缺少 output"></p>
+<p><img loading="lazy" src="../assets/yulian_image074.png" alt="bin 目录为空"></p>
+
+<h4 id="xtea">XTEA 解密</h4>
+
+<p>写一个解密脚本就好（<code>0x79010</code>，编码地址密钥）。补充一句：XTEA 是 64 位分组的 Feistel 结构，这里做 64 轮，<code>DELTA * 64</code> 就是解密开始时 sum 的终值。</p>
+
+<pre><code>import struct
+
+def xtea_decrypt(block, key_bytes):
+    v0, v1 = struct.unpack('&lt;II', block)
+    k = struct.unpack('&lt;IIII', key_bytes)
+    DELTA = 0x9E3779B9
+    sum_val = (DELTA * 64) &amp; 0xFFFFFFFF
+
+    for _ in range(64):
+        v1 = (v1 - ((((v0 &lt;&lt; 4) ^ (v0 &gt;&gt; 5)) + v0) ^ (sum_val + k[(sum_val &gt;&gt; 11) &amp; 3]))) &amp; 0xFFFFFFFF
+        sum_val = (sum_val - DELTA) &amp; 0xFFFFFFFF
+        v0 = (v0 - ((((v1 &lt;&lt; 4) ^ (v1 &gt;&gt; 5)) + v1) ^ (sum_val + k[sum_val &amp; 3]))) &amp; 0xFFFFFFFF
+
+    return struct.pack('&lt;II', v0, v1)
+
+with open("./output.enc", "rb") as f:
+    flag_ct = f.read()
+
+key = b'key-for-user-ldz'
+flag_pt = b''
+for i in range(0, len(flag_ct), 8):
+    if i + 8 &lt;= len(flag_ct):
+        flag_pt += xtea_decrypt(flag_ct[i:i+8], key)
+
+# 清理 padding
+flag_pt = flag_pt.rstrip(b'\x00')
+
+with open("./ldz", "wb") as f:
+    f.write(flag_pt)</code></pre>
+
+<p><img loading="lazy" src="../assets/yulian_image075.png" alt="解密脚本运行"></p>
+<p><img loading="lazy" src="../assets/yulian_image076.png" alt="解密结果"></p>
+
+<p>接下来登入。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image077.png" alt="登录"></p>
+<p><img loading="lazy" src="../assets/yulian_image078.png" alt="登录成功"></p>
+<p><img loading="lazy" src="../assets/yulian_image079.png" alt="用户 shell"></p>
+
+<h4 id="privesc">提权</h4>
+
+<p><img loading="lazy" src="../assets/yulian_image080.png" alt="提权枚举"></p>
+
+<h5 id="bbsuid">bbsuid 逆向</h5>
+
+<p><code>bbsuid</code> 是系统文件，直接过去看看是什么东西。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image081.png" alt="bbsuid"></p>
+
+<p>不太行，没有 help，拖下来看吧。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image082.png" alt="下载 bbsuid"></p>
+
+<p>有 sftp。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image083.png" alt="sftp 取文件"></p>
+<p><img loading="lazy" src="../assets/yulian_image084.png" alt="文件下载"></p>
+<p><img loading="lazy" src="../assets/yulian_image085.png" alt="文件信息"></p>
+
+<p>逆！！！！</p>
+
+<p><img loading="lazy" src="../assets/yulian_image086.png" alt="逆向分析"></p>
+
+<p>是说呢，感觉不对，少了点东西，还得是 IDA。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image087.png" alt="IDA 分析"></p>
+
+<p>pwn 的思路就是直接打穿——内存正好能改 flag，也就是（44+4）。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image088.png" alt="溢出点"></p>
+
+<p>拿到 root 密码，试一下爆破。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image089.png" alt="root 密码"></p>
+
+<h5 id="root">环境变量劫持</h5>
+
+<p>除了这个办法，应该还有一个办法：<strong>环境变量劫持</strong>（好家伙，真爆出来了）。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image090.png" alt="环境变量劫持"></p>
+<p><img loading="lazy" src="../assets/yulian_image091.png" alt="提权成功"></p>
+<p><img loading="lazy" src="../assets/yulian_image092.png" alt="root shell"></p>
+
+<p>密码也是可以的。</p>
+
+<p><img loading="lazy" src="../assets/yulian_image093.png" alt="root flag"></p>
+
+  </div>
+</article>
+
+<footer class="mk-footer">
+  <div class="mk-footer-brand"> RHODES ISLAND <span>://</span> SECURITY LAB <span>//</span> BLOG </div>
+  <div class="mk-footer-motto">&gt; 保持好奇 · 保持怀疑 · 保持学习</div>
+  <div class="mk-footer-links">
+    <a href="https://github.com/himobrine/wiki">GitHub</a>
+    <a href="../links.html">友情链接</a>
+    <a href="../index.html">Home</a>
+  </div>
+  <div class="mk-footer-copy">(c) 2026 // SECURITY BLOG</div></footer>
+
+<div class="mk-themedock" id="mkThemeDock">
+  <span class="mk-themedock-item active" data-theme="black">■</span>
+  <span class="mk-themedock-item" data-theme="white">□</span>
+  <span class="mk-themedock-item" data-theme="elysia">◇</span>
+  <span class="mk-themedock-item" data-theme="rei">▽</span>
+</div>
+
+<div class="mk-float-buttons">
+  <button class="mk-float-btn" id="mkThemeToggle" title="切换主题" aria-label="切换主题">■</button>
+  <button class="mk-float-btn" id="mkBackToTop" title="回到顶部" aria-label="回到顶部">⌃</button>
+</div>
+
+<div id="postReferences"></div>
+<div id="postBacklinks"></div>
+
+<div class="mk-graph-sidebar" id="mkGraphSidebar">
+  <div class="mk-graph-title"><a href="../graph.html">// 关系图谱</a></div>
+  <div id="graphContainer"></div>
+</div>
+
+<script src="../assets/posts-data.js"></script>
+<script src="../assets/post-tags.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../assets/backlinks.js"></script>
+</body>
+</html>

@@ -1902,6 +1902,21 @@ var POSTS_DATA = [
       tools: ["MSVC"]
     }
   },
+  {
+    title: "HackMyVM 靶机 Yulian 渗透笔记",
+    id: "hackmyvm-yulian",
+    references: [],
+    primary: "Web安全",
+    secondary: "hackmyvm",
+    date: "2026 // 12 / 03",
+    url: "posts/hackmyvm-yulian.html",
+    excerpt: "HackMyVM Yulian 靶机完整渗透记录：主机与端口发现、Spring Boot 站点探测、ELF 与 /proc/maps 定位 Java 包、jadx 审计发现无过滤 ObjectInputStream 反序列化、CommonsCollections CC6 打 shell、Docker 内网横向与端口转发、sftp 取回样本、XTEA 解密、bbsuid 逆向与环境变量劫持提权。",
+    tags: {
+      category: ["渗透测试", "Web安全"],
+      knowledge: ["Spring Boot", "反序列化", "XTEA", "环境变量提权"],
+      tools: ["nmap", "jadx", "ysoserial", "IDA"]
+    }
+  },
 ];
 
 // === Reference & Backlink Helpers ===
@@ -2249,6 +2264,10 @@ var TAG_COLORS = {
   "位运算": '8b5cf6',
   "移位": '8b5cf6',
   "符号位": '8b5cf6',
+  "Spring Boot": '8b5cf6',
+  "XTEA": '8b5cf6',
+  "ysoserial": '00d4ff',
+  "hackmyvm": '10b981',
   "隐写": '8b5cf6',
   "题型分析": '8b5cf6',
   "魔数乘法": '8b5cf6',
