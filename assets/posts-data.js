@@ -1932,6 +1932,21 @@ var POSTS_DATA = [
       tools: ["nmap", "dirsearch", "gcc"]
     }
   },
+  {
+    title: "HackMyVM 靶机 Chinese 渗透笔记",
+    id: "hackmyvm-chinese",
+    references: ["hackmyvm-bitb"],
+    primary: "Web安全",
+    secondary: "hackmyvm",
+    date: "2026 // 12 / 08",
+    url: "posts/hackmyvm-chinese.html",
+    excerpt: "HackMyVM Chinese 靶机渗透记录：arp-scan 与 nmap 定位目标、Drupal 指纹与版本识别、searchsploit 匹配 Drupalgeddon2、Metasploit 获取 shell，最后利用 crontab 中 root 执行的可写脚本写入反向 shell 完成提权。",
+    tags: {
+      category: ["渗透测试", "Web安全"],
+      knowledge: ["Drupal", "Drupalgeddon2", "Cron", "提权"],
+      tools: ["nmap", "arp-scan", "searchsploit", "Metasploit"]
+    }
+  },
 ];
 
 // === Reference & Backlink Helpers ===
@@ -2288,6 +2303,9 @@ var TAG_COLORS = {
   "钓鱼": '8b5cf6',
   "计划任务": '8b5cf6',
   "gcc": '00d4ff',
+  "Drupal": '8b5cf6',
+  "Drupalgeddon2": '8b5cf6',
+  "Cron": '8b5cf6',
   "隐写": '8b5cf6',
   "题型分析": '8b5cf6',
   "魔数乘法": '8b5cf6',

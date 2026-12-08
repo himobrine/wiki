@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HackMyVM 靶机 Chinese 渗透笔记 - 信息安全实验室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;family=Albert+Sans:wght@400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;family=Albert+Sans:wght@400;500;600&amp;display=swap"></noscript>
+<link rel="stylesheet" href="../assets/style.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="../assets/style.css"></noscript>
+</head>
+<body>
+<div class="mk-scanline"></div>
+<div class="mk-container">
+
+<div class="mk-brand fade-up">
+  <span class="mk-mark"></span>
+  <span class="mk-wordmark">// HIMOBRINE</span>
+</div>
+
+<div id="mkNavSentinel"></div>
+
+<div class="mk-nav-wrap" id="mkNavWrap">
+  <nav class="mk-nav">
+    <a href="../index.html" class="mk-nav-link">首页</a>
+    <a href="../tags/list.html?tag=漏洞分析" class="mk-nav-link">漏洞分析</a>
+    <a href="../tags/list.html?tag=安全工具" class="mk-nav-link">安全工具</a>
+    <a href="../tags/list.html?tag=学习笔记" class="mk-nav-link">学习笔记</a>
+    <a href="../tags/list.html?tag=逆向" class="mk-nav-link">逆向</a>
+    <a href="../tags/list.html?tag=调试" class="mk-nav-link">调试</a>
+    <a href="../tags/list.html" class="mk-nav-link">标签归档</a>
+  </nav>
+</div>
+
+<a href="../index.html" class="mk-back-link">[ &larr; ] BACK TO HOME</a>
+
+<article class="mk-bento-tile">
+  <div class="mk-post-date">2026 // 12 / 08</div>
+  <div class="mk-post-title">HackMyVM 靶机 Chinese 渗透笔记</div>
+  <div class="mk-post-tags"></div>
+
+  <div class="mk-post-content" >
+
+<nav class="mk-toc">
+  <span class="mk-toc-title">// 目录</span>
+  <ul>
+    <li class="toc-h4"><a href="#info">基础信息</a></li>
+    <li class="toc-h4"><a href="#recon">信息收集</a>
+      <ul>
+        <li class="toc-h5"><a href="#discover">靶机发现</a></li>
+        <li class="toc-h5"><a href="#drupal">Drupal 指纹与版本</a></li>
+        <li class="toc-h5"><a href="#exploit">Drupalgeddon 利用</a></li>
+      </ul>
+    </li>
+    <li class="toc-h4"><a href="#privesc">提权</a></li>
+  </ul>
+</nav>
+
+<h4 id="info">基础信息</h4>
+
+<table>
+  <thead>
+    <tr><th>项目</th><th>内容</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>靶机</td><td>chinese</td></tr>
+    <tr><td>平台</td><td>HackMyVM</td></tr>
+    <tr><td>难度</td><td>Easy</td></tr>
+    <tr><td>评分</td><td>5.0</td></tr>
+    <tr><td>下载地址</td><td><a href="https://downloads.hackmyvm.eu/chinese.zip">downloads.hackmyvm.eu/chinese.zip</a></td></tr>
+  </tbody>
+</table>
+
+<h4 id="recon">信息收集</h4>
+
+<h5 id="discover">靶机发现</h5>
+
+<p>还是先扫一下网段。</p>
+
+<p><img loading="lazy" src="../assets/chinese_image001.png" alt="arp-scan 发现主机"></p>
+
+<p>目标是 <code>.146</code>。</p>
+
+<p><img loading="lazy" src="../assets/chinese_image002.png" alt="确认目标 IP 为 .146"></p>
+
+<p><img loading="lazy" src="../assets/chinese_image003.png" alt="端口扫描 1"></p>
+<p><img loading="lazy" src="../assets/chinese_image004.png" alt="端口扫描 2"></p>
+
+<p>emmm，有点东西。</p>
+
+<h5 id="drupal">Drupal 指纹与版本</h5>
+
+<p>emm 看一下吧。</p>
+
+<p><img loading="lazy" src="../assets/chinese_image005.png" alt="访问 Web 服务"></p>
+
+<p>好，Drupal，想办法找版本号。常规做法是先翻 <code>CHANGELOG.txt</code>、<code>core/CHANGELOG.txt</code> 这类文件，或者看页面里的 <code>generator</code> 元信息；版本对得上，后面的漏洞才有意义。</p>
+
+<p><img loading="lazy" src="../assets/chinese_image006.png" alt="识别为 Drupal"></p>
+
+<p>emmm。</p>
+
+<p><img loading="lazy" src="../assets/chinese_image007.png" alt="查找 Drupal 版本号"></p>
+
+<p><img loading="lazy" src="../assets/chinese_image008.png" alt="版本信息"></p>
+<p><img loading="lazy" src="../assets/chinese_image009.png" alt="searchsploit 匹配结果"></p>
+
+<p>ok 啊，直接找到了，开打。</p>
+
+<h5 id="exploit">Drupalgeddon 利用</h5>
+
+<p>有好几个符合的。</p>
+
+<p>这里对应的是 <strong>Drupalgeddon2</strong>（CVE-2018-7600）：Drupal 的 Form API 在处理数组参数时没做好过滤，未授权请求就能把恶意参数带进渲染流程，最终形成远程代码执行。影响 Drupal 7.x 和 8.x 的多个版本，Metasploit 里也有现成模块。</p>
+
+<p>msf 上了。</p>
+
+<p><img loading="lazy" src="../assets/chinese_image010.png" alt="Metasploit 搜索模块"></p>
+<p><img loading="lazy" src="../assets/chinese_image011.png" alt="选择模块"></p>
+<p><img loading="lazy" src="../assets/chinese_image012.png" alt="配置参数"></p>
+<p><img loading="lazy" src="../assets/chinese_image013.png" alt="执行利用"></p>
+
+<p>拿下。</p>
+
+<p>进 shell。</p>
+
+<p><img loading="lazy" src="../assets/chinese_image014.png" alt="获取 shell"></p>
+<p><img loading="lazy" src="../assets/chinese_image015.png" alt="shell 信息"></p>
+<p><img loading="lazy" src="../assets/chinese_image016.png" alt="当前用户"></p>
+
+<h4 id="privesc">提权</h4>
+
+<p>提权咯。</p>
+
+<p><img loading="lazy" src="../assets/chinese_image017.png" alt="提权枚举"></p>
+<p><img loading="lazy" src="../assets/chinese_image018.png" alt="计划任务"></p>
+
+<p>这里的问题出在计划任务：<code>/etc/crontab</code> 里有一行以 root 身份定时执行某个脚本，而这个脚本当前用户可写。补充一句，<code>/etc/crontab</code> 每行比普通用户的 crontab 多一个用户字段，root 那一列就是执行身份；只要脚本内容能被改，等于把 root 的执行权限借过来用。</p>
+
+<p>这个更简单一点。</p>
+
+<p><img loading="lazy" src="../assets/chinese_image019.png" alt="脚本权限 777"></p>
+
+<p>ok，还是个 777。777 意味着任意用户都能读写执行，改起来毫无阻力。</p>
+
+<p>写。</p>
+
+<p><img loading="lazy" src="../assets/chinese_image020.png" alt="写入反弹 shell"></p>
+
+<p>接下来就等着。定时任务按周期跑，改完不用自己执行，等它下一次触发就行。</p>
+
+<p><img loading="lazy" src="../assets/chinese_image021.png" alt="等待回连"></p>
+
+<p>ok，连上了。</p>
+
+<p><img loading="lazy" src="../assets/chinese_image022.png" alt="收到 root 回连"></p>
+<p><img loading="lazy" src="../assets/chinese_image023.png" alt="root shell"></p>
+<p><img loading="lazy" src="../assets/chinese_image024.png" alt="读取 flag"></p>
+
+<p>这个太简单了。</p>
+
+  </div>
+</article>
+
+<footer class="mk-footer">
+  <div class="mk-footer-brand"> RHODES ISLAND <span>://</span> SECURITY LAB <span>//</span> BLOG </div>
+  <div class="mk-footer-motto">&gt; 保持好奇 · 保持怀疑 · 保持学习</div>
+  <div class="mk-footer-links">
+    <a href="https://github.com/himobrine/wiki">GitHub</a>
+    <a href="../links.html">友情链接</a>
+    <a href="../index.html">Home</a>
+  </div>
+  <div class="mk-footer-copy">(c) 2026 // SECURITY BLOG</div></footer>
+
+<div class="mk-themedock" id="mkThemeDock">
+  <span class="mk-themedock-item active" data-theme="black">■</span>
+  <span class="mk-themedock-item" data-theme="white">□</span>
+  <span class="mk-themedock-item" data-theme="elysia">◇</span>
+  <span class="mk-themedock-item" data-theme="rei">▽</span>
+</div>
+
+<div class="mk-float-buttons">
+  <button class="mk-float-btn" id="mkThemeToggle" title="切换主题" aria-label="切换主题">■</button>
+  <button class="mk-float-btn" id="mkBackToTop" title="回到顶部" aria-label="回到顶部">⌃</button>
+</div>
+
+<div id="postReferences"></div>
+<div id="postBacklinks"></div>
+
+<div class="mk-graph-sidebar" id="mkGraphSidebar">
+  <div class="mk-graph-title"><a href="../graph.html">// 关系图谱</a></div>
+  <div id="graphContainer"></div>
+</div>
+
+<script src="../assets/posts-data.js"></script>
+<script src="../assets/post-tags.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../assets/backlinks.js"></script>
+</body>
+</html>
