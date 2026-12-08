@@ -1917,6 +1917,21 @@ var POSTS_DATA = [
       tools: ["nmap", "jadx", "ysoserial", "IDA"]
     }
   },
+  {
+    title: "HackMyVM 靶机 Bitb 渗透笔记",
+    id: "hackmyvm-bitb",
+    references: ["hackmyvm-yulian"],
+    primary: "Web安全",
+    secondary: "hackmyvm",
+    date: "2026 // 12 / 07",
+    url: "posts/hackmyvm-bitb.html",
+    excerpt: "HackMyVM Bitb 靶机渗透记录：NAT 网段发现、域名与 hosts 绑定、dirsearch 目录扫描、SMTP 25 端口与 BitB 钓鱼获取凭据、登录后台拿到硬编码账号、借助计划任务投放静态编译木马，最后完成提权。",
+    tags: {
+      category: ["渗透测试", "Web安全"],
+      knowledge: ["BitB", "SMTP", "钓鱼", "计划任务"],
+      tools: ["nmap", "dirsearch", "gcc"]
+    }
+  },
 ];
 
 // === Reference & Backlink Helpers ===
@@ -2268,6 +2283,11 @@ var TAG_COLORS = {
   "XTEA": '8b5cf6',
   "ysoserial": '00d4ff',
   "hackmyvm": '10b981',
+  "BitB": '8b5cf6',
+  "SMTP": '8b5cf6',
+  "钓鱼": '8b5cf6',
+  "计划任务": '8b5cf6',
+  "gcc": '00d4ff',
   "隐写": '8b5cf6',
   "题型分析": '8b5cf6',
   "魔数乘法": '8b5cf6',

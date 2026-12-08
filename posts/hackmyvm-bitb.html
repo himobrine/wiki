@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HackMyVM 靶机 Bitb 渗透笔记 - 信息安全实验室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;family=Albert+Sans:wght@400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;family=Albert+Sans:wght@400;500;600&amp;display=swap"></noscript>
+<link rel="stylesheet" href="../assets/style.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="../assets/style.css"></noscript>
+</head>
+<body>
+<div class="mk-scanline"></div>
+<div class="mk-container">
+
+<div class="mk-brand fade-up">
+  <span class="mk-mark"></span>
+  <span class="mk-wordmark">// HIMOBRINE</span>
+</div>
+
+<div id="mkNavSentinel"></div>
+
+<div class="mk-nav-wrap" id="mkNavWrap">
+  <nav class="mk-nav">
+    <a href="../index.html" class="mk-nav-link">首页</a>
+    <a href="../tags/list.html?tag=漏洞分析" class="mk-nav-link">漏洞分析</a>
+    <a href="../tags/list.html?tag=安全工具" class="mk-nav-link">安全工具</a>
+    <a href="../tags/list.html?tag=学习笔记" class="mk-nav-link">学习笔记</a>
+    <a href="../tags/list.html?tag=逆向" class="mk-nav-link">逆向</a>
+    <a href="../tags/list.html?tag=调试" class="mk-nav-link">调试</a>
+    <a href="../tags/list.html" class="mk-nav-link">标签归档</a>
+  </nav>
+</div>
+
+<a href="../index.html" class="mk-back-link">[ &larr; ] BACK TO HOME</a>
+
+<article class="mk-bento-tile">
+  <div class="mk-post-date">2026 // 12 / 07</div>
+  <div class="mk-post-title">HackMyVM 靶机 Bitb 渗透笔记</div>
+  <div class="mk-post-tags"></div>
+
+  <div class="mk-post-content" >
+
+<nav class="mk-toc">
+  <span class="mk-toc-title">// 目录</span>
+  <ul>
+    <li class="toc-h4"><a href="#info">基础信息</a></li>
+    <li class="toc-h4"><a href="#recon">信息收集</a>
+      <ul>
+        <li class="toc-h5"><a href="#discover">靶机发现</a></li>
+        <li class="toc-h5"><a href="#domain">域名与登录页</a></li>
+        <li class="toc-h5"><a href="#dirsearch">目录扫描</a></li>
+        <li class="toc-h5"><a href="#smtp">SMTP 与钓鱼</a></li>
+        <li class="toc-h5"><a href="#login">登录与二次线索</a></li>
+        <li class="toc-h5"><a href="#bitb">BitB 页面</a></li>
+        <li class="toc-h5"><a href="#trojan">计划任务与木马</a></li>
+      </ul>
+    </li>
+    <li class="toc-h4"><a href="#privesc">提权</a></li>
+  </ul>
+</nav>
+
+<h4 id="info">基础信息</h4>
+
+<table>
+  <thead>
+    <tr><th>项目</th><th>内容</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>靶机</td><td>Bitb</td></tr>
+    <tr><td>平台</td><td>HackMyVM</td></tr>
+    <tr><td>评分</td><td>4.3</td></tr>
+    <tr><td>下载地址</td><td><a href="https://downloads.hackmyvm.eu/bitb.zip">downloads.hackmyvm.eu/bitb.zip</a></td></tr>
+  </tbody>
+</table>
+
+<h4 id="recon">信息收集</h4>
+
+<h5 id="discover">靶机发现</h5>
+
+<p>这次改了一下网卡，把它变成 NAT。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image001.png" alt="将网卡改为 NAT"></p>
+
+<p>目标是 <code>.148</code>。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image002.png" alt="确认目标 IP 为 .148"></p>
+
+<p><img loading="lazy" src="../assets/bitb_image003.png" alt="端口扫描"></p>
+
+<p>看一下扫描结果。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image004.png" alt="端口与服务扫描 1"></p>
+<p><img loading="lazy" src="../assets/bitb_image005.png" alt="端口与服务扫描 2"></p>
+<p><img loading="lazy" src="../assets/bitb_image006.png" alt="端口与服务扫描 3"></p>
+
+<p>有一个登录用的域名。</p>
+
+<h5 id="domain">域名与登录页</h5>
+
+<p>改一下 hosts。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image007.png" alt="修改 hosts"></p>
+
+<p>再访问一次，登录页面发生了变化。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image008.png" alt="登录页发生变化"></p>
+<p><img loading="lazy" src="../assets/bitb_image009.png" alt="绑定域名后的登录页"></p>
+<p><img loading="lazy" src="../assets/bitb_image010.png" alt="登录页详情"></p>
+
+<p>没办法了，先看看别的。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image011.png" alt="查看其他页面"></p>
+
+<h5 id="dirsearch">目录扫描</h5>
+
+<p>扫不出来，好像只有 dirsearch 能扫出东西（原文也没人说为什么）。补充一点：不同工具的默认字典和请求特征不一样，dirsearch 的默认字典里刚好包含目标路径，换工具或换字典就未必能命中。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image012.png" alt="dirsearch 扫描"></p>
+
+<p>用的是默认字典才能扫到。看一下扫出来的页面。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image013.png" alt="扫出的页面"></p>
+
+<p>感觉少了点东西，这个页面应该和登录页是一样的，少了一个 css。</p>
+
+<p>看了一下，没有特别的。再扫一次。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image014.png" alt="再次扫描"></p>
+
+<p>也没啥。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image015.png" alt="二次扫描结果"></p>
+
+<h5 id="smtp">SMTP 与钓鱼</h5>
+
+<p>好像只能从 SMTP 入手，试一下 25 端口。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image016.png" alt="25 端口 SMTP"></p>
+
+<p>看一下有什么能执行的。找到一个 <a href="https://github.com/eMVee-NL/RED-BITB">RED-BITB</a>：一个 BitB（Browser-in-the-Browser）钓鱼模拟工具，能生成概念性的 HTML 模板并起一个本地服务，用来记录被提交的凭据。不过它只是一个简单的攻击演示工具，并没有普适性。</p>
+
+<p>补充一下 BitB 是什么：页面里伪造一个「浏览器窗口」，连地址栏都是 HTML 画出来的，受害者以为自己在真实浏览器的登录框里输入密码，实际上凭据直接进了攻击者的服务。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image017.png" alt="RED-BITB 项目"></p>
+<p><img loading="lazy" src="../assets/bitb_image018.png" alt="工具说明"></p>
+<p><img loading="lazy" src="../assets/bitb_image019.png" alt="工具使用"></p>
+
+<p>接下来发邮件。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image020.png" alt="发送钓鱼邮件"></p>
+
+<p>要 copy 一份到上一个目录。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image021.png" alt="复制文件"></p>
+
+<p><img loading="lazy" src="../assets/bitb_image022.png" alt="捕获到的凭据"></p>
+
+<p>拿到凭据：</p>
+
+<pre><code>Username / Email: luke.alike@bitb.hmv
+Potential password: BrowserInTheBrowserAttack
+Time of receipt: 2026-12-07T07:24:18Z</code></pre>
+
+<h5 id="login">登录与二次线索</h5>
+
+<p>接下来登录就好。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image023.png" alt="使用凭据登录"></p>
+
+<p><code>emmlogin</code> 不行，还有一个位置。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image024.png" alt="另一个登录入口"></p>
+<p><img loading="lazy" src="../assets/bitb_image025.png" alt="登录后页面"></p>
+<p><img loading="lazy" src="../assets/bitb_image026.png" alt="后台信息"></p>
+
+<p>看 <code>Last Downloaded By</code>，发现一个新邮箱 <code>al.be.idle@bitb.hmv</code>，这应该是拉邮件的脚本，用来模拟钓鱼的。</p>
+
+<p>那先看看 bitb。</p>
+
+<h5 id="bitb">BitB 页面</h5>
+
+<p><img loading="lazy" src="../assets/bitb_image027.png" alt="bitb 站点"></p>
+<p><img loading="lazy" src="../assets/bitb_image028.png" alt="bitb 页面"></p>
+<p><img loading="lazy" src="../assets/bitb_image029.png" alt="bitb 功能"></p>
+
+<p>有登录。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image030.png" alt="bitb 登录页"></p>
+
+<p>硬编码？用户名密码直接写在里面，牛。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image031.png" alt="硬编码凭据"></p>
+<p><img loading="lazy" src="../assets/bitb_image032.png" alt="相关代码"></p>
+
+<p>先试一下。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image033.png" alt="尝试登录"></p>
+<p><img loading="lazy" src="../assets/bitb_image034.png" alt="登录结果"></p>
+
+<h5 id="trojan">计划任务与木马</h5>
+
+<p>哦，应该是计划任务在控制整个下载流程。</p>
+
+<p>传一个木马就好。要编译的话就用 C。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image035.png" alt="C 木马代码"></p>
+<p><img loading="lazy" src="../assets/bitb_image036.png" alt="编译"></p>
+
+<p>静态编译后上传就好。补充一句：静态链接会把 libc 等依赖一并打进二进制，目标机缺库也能直接跑。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image037.png" alt="上传木马"></p>
+<p><img loading="lazy" src="../assets/bitb_image038.png" alt="执行"></p>
+
+<p>？它为什么能跑。正确的。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image039.png" alt="木马执行成功"></p>
+
+<p>接下来就是等。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image040.png" alt="等待回连"></p>
+<p><img loading="lazy" src="../assets/bitb_image041.png" alt="收到 shell"></p>
+
+<p>优化一下。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image042.png" alt="优化 shell"></p>
+
+<p><code>clear</code> 自然也算优化，就不截图了。</p>
+
+<h4 id="privesc">提权</h4>
+
+<p>提权部分直接看截图。</p>
+
+<p><img loading="lazy" src="../assets/bitb_image043.png" alt="提权信息收集"></p>
+<p><img loading="lazy" src="../assets/bitb_image044.png" alt="提权过程"></p>
+<p><img loading="lazy" src="../assets/bitb_image045.png" alt="提权结果"></p>
+
+  </div>
+</article>
+
+<footer class="mk-footer">
+  <div class="mk-footer-brand"> RHODES ISLAND <span>://</span> SECURITY LAB <span>//</span> BLOG </div>
+  <div class="mk-footer-motto">&gt; 保持好奇 · 保持怀疑 · 保持学习</div>
+  <div class="mk-footer-links">
+    <a href="https://github.com/himobrine/wiki">GitHub</a>
+    <a href="../links.html">友情链接</a>
+    <a href="../index.html">Home</a>
+  </div>
+  <div class="mk-footer-copy">(c) 2026 // SECURITY BLOG</div></footer>
+
+<div class="mk-themedock" id="mkThemeDock">
+  <span class="mk-themedock-item active" data-theme="black">■</span>
+  <span class="mk-themedock-item" data-theme="white">□</span>
+  <span class="mk-themedock-item" data-theme="elysia">◇</span>
+  <span class="mk-themedock-item" data-theme="rei">▽</span>
+</div>
+
+<div class="mk-float-buttons">
+  <button class="mk-float-btn" id="mkThemeToggle" title="切换主题" aria-label="切换主题">■</button>
+  <button class="mk-float-btn" id="mkBackToTop" title="回到顶部" aria-label="回到顶部">⌃</button>
+</div>
+
+<div id="postReferences"></div>
+<div id="postBacklinks"></div>
+
+<div class="mk-graph-sidebar" id="mkGraphSidebar">
+  <div class="mk-graph-title"><a href="../graph.html">// 关系图谱</a></div>
+  <div id="graphContainer"></div>
+</div>
+
+<script src="../assets/posts-data.js"></script>
+<script src="../assets/post-tags.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../assets/backlinks.js"></script>
+</body>
+</html>
