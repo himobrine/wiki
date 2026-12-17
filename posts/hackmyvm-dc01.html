@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HackMyVM 靶机 DC01 渗透笔记 - 信息安全实验室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;family=Albert+Sans:wght@400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;family=Albert+Sans:wght@400;500;600&amp;display=swap"></noscript>
+<link rel="stylesheet" href="../assets/style.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="../assets/style.css"></noscript>
+</head>
+<body>
+<div class="mk-scanline"></div>
+<div class="mk-container">
+
+<div class="mk-brand fade-up">
+  <span class="mk-mark"></span>
+  <span class="mk-wordmark">// HIMOBRINE</span>
+</div>
+
+<div id="mkNavSentinel"></div>
+
+<div class="mk-nav-wrap" id="mkNavWrap">
+  <nav class="mk-nav">
+    <a href="../index.html" class="mk-nav-link">首页</a>
+    <a href="../tags/list.html?tag=漏洞分析" class="mk-nav-link">漏洞分析</a>
+    <a href="../tags/list.html?tag=安全工具" class="mk-nav-link">安全工具</a>
+    <a href="../tags/list.html?tag=学习笔记" class="mk-nav-link">学习笔记</a>
+    <a href="../tags/list.html?tag=逆向" class="mk-nav-link">逆向</a>
+    <a href="../tags/list.html?tag=调试" class="mk-nav-link">调试</a>
+    <a href="../tags/list.html" class="mk-nav-link">标签归档</a>
+  </nav>
+</div>
+
+<a href="../index.html" class="mk-back-link">[ &larr; ] BACK TO HOME</a>
+
+<article class="mk-bento-tile">
+  <div class="mk-post-date">2026 // 12 / 17</div>
+  <div class="mk-post-title">HackMyVM 靶机 DC01 渗透笔记</div>
+  <div class="mk-post-tags"></div>
+
+  <div class="mk-post-content" >
+
+<nav class="mk-toc">
+  <span class="mk-toc-title">// 目录</span>
+  <ul>
+    <li class="toc-h4"><a href="#info">基础信息</a></li>
+    <li class="toc-h4"><a href="#recon">信息收集</a>
+      <ul>
+        <li class="toc-h5"><a href="#discover">靶机发现</a></li>
+        <li class="toc-h5"><a href="#scan">服务与漏洞扫描</a></li>
+        <li class="toc-h5"><a href="#domain">域名与 hosts</a></li>
+        <li class="toc-h5"><a href="#users">Guest 与用户枚举</a></li>
+      </ul>
+    </li>
+    <li class="toc-h4"><a href="#asrep">AS-REP Roasting</a>
+      <ul>
+        <li class="toc-h5"><a href="#mech">机制</a></li>
+        <li class="toc-h5"><a href="#fit">适用场景</a></li>
+        <li class="toc-h5"><a href="#unfit">非使用场景</a></li>
+      </ul>
+    </li>
+    <li class="toc-h4"><a href="#creds">凭据获取</a>
+      <ul>
+        <li class="toc-h5"><a href="#spray">预认证检查与密码喷洒</a></li>
+        <li class="toc-h5"><a href="#kerberoast">Kerberoasting 与时钟同步</a></li>
+        <li class="toc-h5"><a href="#crack">破解与 file_svc 凭据</a></li>
+      </ul>
+    </li>
+    <li class="toc-h4"><a href="#lateral">横向与收尾</a>
+      <ul>
+        <li class="toc-h5"><a href="#backup">backup 共享与 backup_extract.txt</a></li>
+        <li class="toc-h5"><a href="#pth">NTLM 与 Pass-the-Hash</a></li>
+        <li class="toc-h5"><a href="#winrm">WinRM 连接与 flag</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+<h4 id="info">基础信息</h4>
+
+<table>
+  <thead>
+    <tr><th>项目</th><th>内容</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>靶机名称</td><td>DC01</td></tr>
+    <tr><td>平台</td><td>HackMyVM</td></tr>
+    <tr><td>评分</td><td>3.6</td></tr>
+    <tr><td>难度</td><td>简单</td></tr>
+    <tr><td>下载地址</td><td><a href="https://downloads.hackmyvm.eu/dc01.zip">downloads.hackmyvm.eu/dc01.zip</a></td></tr>
+  </tbody>
+</table>
+
+<p>ps：这个靶机需要使用 VirtualBox。</p>
+
+<h4 id="recon">信息收集</h4>
+
+<h5 id="discover">靶机发现</h5>
+
+<p><img loading="lazy" src="../assets/dc01_image001.png" alt="arp-scan 发现主机"></p>
+
+<p>目标是 <code>.128</code>，<code>.101</code> 是我的主机（换了新软件对 IP 不熟，还在这里翻了一下车）。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image002.png" alt="全端口扫描"></p>
+
+<p>服务扫描。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image003.png" alt="服务扫描 1"></p>
+<p><img loading="lazy" src="../assets/dc01_image004.png" alt="服务扫描 2"></p>
+
+<p>扫出来是 Windows Server 2022，域是 <code>SOUPEDECODE.LOCAL</code>。注意第 4 张图里已经埋了伏笔：<code>clock-skew: 15h55m30s</code>，后面 Kerberos 认证会因为这 15 个多小时的时间差直接失败。</p>
+
+<h5 id="scan">服务与漏洞扫描</h5>
+
+<p>漏洞扫描。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image005.png" alt="漏洞扫描"></p>
+
+<p>基本只能打 SMB。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image006.png" alt="匿名连接被拒绝"></p>
+
+<p>空凭据去枚举用户直接被 <code>STATUS_ACCESS_DENIED</code> 拒了。接下来是域名 <code>SOUPEDECODE.LOCAL</code>。</p>
+
+<h5 id="domain">域名与 hosts</h5>
+
+<p>先把它加进 hosts。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image007.png" alt="写入域名到 hosts"></p>
+
+<p>DC 一般还要用到 <code>DC01.SOUPEDECODE.LOCAL</code>。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image008.png" alt="补全 FQDN"></p>
+
+<p>补充一下：DC（Domain Controller）就是域控，负责域内账号管理、Kerberos 票据签发和统一认证；<code>dc01</code> 是主机名，<code>SOUPEDECODE.LOCAL</code> 是域名，两者拼起来的 <code>DC01.SOUPEDECODE.LOCAL</code> 才是 FQDN。Kerberos、WinRM、SMB 的 SPN 校验都按主机名走，光用 IP 访问，后面请求票据很容易对不上，所以就在 hosts 里把域名解析到 <code>.128</code>。</p>
+
+<h5 id="users">Guest 与用户枚举</h5>
+
+<p>当然是看游客喽。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image009.png" alt="guest 登录并查看共享"></p>
+
+<p>登入成功，而且 <code>IPC$</code> 有 read 权限，那就枚举用户吧。</p>
+
+<p>补充一句：<code>IPC$</code> 是 SMB 的命名管道共享，本身不放文件，专门用来走 RPC 调用（SAMR、LSA 这些）。能读 <code>IPC$</code> 说明允许来宾会话，后续的远程用户枚举才走得通。</p>
+
+<p>先下载一下 kerbrute。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image010.png" alt="下载 kerbrute"></p>
+
+<p>接下来收集账号信息（这个过程很漫长，没必要等它全部跑完）。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image011.png" alt="kerbrute 枚举用户"></p>
+
+<p>常用的用户基本都出来了，就这么多。</p>
+
+<p>kerbrute 用户枚举的原理是往 KDC 发 <code>AS-REQ</code>：如果账户不存在返回 <code>KDC_ERR_C_PRINCIPAL_UNKNOWN</code>，存在则会返回 <code>KDC_ERR_PREAUTH_REQUIRED</code>。它全程不尝试密码，所以不会触发账户锁定，比 SMB 爆破安静得多。</p>
+
+<p>这里不区分大小写，所以结果会比较乱，需要把名字提取出来去重。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image012.png" alt="提取并去重用户名"></p>
+
+<p>写入 <code>users</code>，走流程。</p>
+
+<h4 id="asrep">AS-REP Roasting（零凭据攻击）</h4>
+
+<p>这里解释一下为什么要使用这个攻击技术。</p>
+
+<h5 id="mech">机制</h5>
+
+<p>Kerberos 认证里面有一个预认证（Pre-Authentication）环节（ps：KDC 是专门管理密钥分发的，叫密钥分发中心）：</p>
+
+<p>客户端向 KDC 发送 <code>AS-REQ</code> 请求 TGT（Ticket Granting Ticket，票据授予票据，平常说的黄金票据、白银票据就是这一类票据）。</p>
+
+<p>默认情况下，KDC 会回 <code>KDC_ERR_PREAUTH_REQUIRED</code>，要求客户端先用用户密码派生的密钥加密时间戳再发一次。这一步就是防止攻击者拿到密文直接爆破。</p>
+
+<p>但如果某个账户在 AD 里勾选了“不要求 Kerberos 预认证”，KDC 就会直接跳过预认证，返回 <code>AS-REP</code>。而 <code>AS-REP</code> 里有一段数据是用该用户密码派生的密钥加密的，攻击者拿到这段密文，就可以离线爆破了。</p>
+
+<p><strong>和 Kerberoasting 的区别</strong>：两者都是把 Kerberos 响应里的密文拿回去离线爆破，区别在于“向谁要密文”和“密文用谁的密钥加密”。对比如下：</p>
+
+<table>
+  <thead>
+    <tr><th>对比项</th><th>AS-REP Roasting</th><th>Kerberoasting</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>前置条件</td><td>有用户名列表，目标账户关闭预认证</td><td>任意有效域凭据，或已进入域</td></tr>
+    <tr><td>目标账户</td><td>勾选“不要求 Kerberos 预认证”的账户</td><td>配置了 SPN 的服务账号</td></tr>
+    <tr><td>交互报文</td><td><code>AS-REQ</code> → <code>AS-REP</code></td><td><code>TGS-REQ</code> → <code>TGS-REP</code></td></tr>
+    <tr><td>密文加密密钥</td><td>用户密码派生</td><td>服务账号密码派生</td></tr>
+    <tr><td>是否离线</td><td>是</td><td>是</td></tr>
+  </tbody>
+</table>
+
+<h5 id="fit">适用场景</h5>
+
+<ul>
+  <li>已经有用户列表（或者能枚举 / 爆破出用户列表）。</li>
+  <li>手里只有 guest 这类低权限账户能使用。</li>
+  <li>离线破解，不会触发账户锁定。</li>
+  <li>可以和 Kerberoasting 互补着用。</li>
+</ul>
+
+<h5 id="unfit">非使用场景</h5>
+
+<ul>
+  <li>拿不到用户列表。</li>
+  <li>已经有别的可用凭据或用户名。</li>
+  <li>目标强制开启预认证（真实环境不一定会关）。</li>
+</ul>
+
+<h4 id="creds">凭据获取</h4>
+
+<h5 id="spray">预认证检查与密码喷洒</h5>
+
+<p>继续，检查有没有开启预认证。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image013.png" alt="检查是否存在不要求预认证的账户"></p>
+
+<p>结果每个用户都提示 <code>doesn't have UF_DONT_REQUIRE_PREAUTH set</code>，也就是说这台机器上 AS-REP Roasting 用不了，得换思路。</p>
+
+<p>密码喷洒。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image014.png" alt="密码喷洒"></p>
+
+<p>这里 <code>--no-bruteforce</code> 是让用户名和密码按行一一配对（用户名当密码试一遍），而不是做笛卡尔积；命中 <code>mailserver:mailserver</code> 和 <code>webserver:webserver</code>。</p>
+
+<p>补充一下密码喷洒和爆破的区别：爆破是“一个用户 × 很多密码”，很容易把单个账户打到锁定；喷洒是“一个（或少数几个）密码 × 很多用户”，每个账户只试一两次，不会触发阈值。所以像“用户名=密码”这种弱口令，喷洒正合适。</p>
+
+<p>搞到了就转 Kerberoasting，是只能这个登入进去也没有用，这些基本是服务；不对，我靠，这些进不去，都是服务，需要重新爆破。</p>
+
+<p>换个字典。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image015.png" alt="下载字典"></p>
+
+<p>这个只能等。账号密码能用的是 <code>ybob317</code>。</p>
+
+<p>流程是一样的，网不好没办法，而且很慢。尝试登录。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image016.png" alt="evil-winrm 登录失败"></p>
+<p><img loading="lazy" src="../assets/dc01_image017.png" alt="用 ybob317 查 SPN"></p>
+
+<p>WinRM 进不去（<code>WinRMAuthorizationError</code>），但凭据本身是有效的，可以直接拿来查 SPN、做 Kerberoasting——这也说明登录失败不一定是密码错，可能只是没有远程登录权限。</p>
+
+<h5 id="kerberoast">Kerberoasting 与时钟同步</h5>
+
+<p>拿 hash。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image018.png" alt="请求 TGS 报错"></p>
+
+<p>时钟炸了：<code>KRB_AP_ERR_SKEW(Clock skew too great)</code>，同步一下。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image019.png" alt="同步时间"></p>
+
+<p>再来。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image020.png" alt="重新请求并保存票据 hash"></p>
+
+<p>补充两点：</p>
+<ul>
+  <li><strong>Kerberoasting</strong>：任意域用户都能为带 SPN 的服务账号申请服务票据（<code>TGS-REQ</code> → <code>TGS-REP</code>），其中一部分是用服务账号密码派生的密钥加密的，拿回来就能离线爆破。hashcat 对应模式是 <code>13100</code>（Kerberos 5 TGS-REP etype 23）。</li>
+  <li><strong>时钟偏差</strong>：Kerberos 票据里带时间戳，默认容忍的偏差大约是 5 分钟，超出就报 <code>KRB_AP_ERR_SKEW</code>。VM 挂起、时区不同最容易踩到——前面 nmap 的 <code>clock-skew: 15h55m30s</code> 就是预告。用 <code>rdate -n</code> 指向域控同步时间后再请求即可。</li>
+</ul>
+
+<h5 id="crack">破解与 file_svc 凭据</h5>
+
+<p>爆破。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image021.png" alt="hashcat 破解 TGS"></p>
+<p><img loading="lazy" src="../assets/dc01_image022.png" alt="字典跑完未命中"></p>
+
+<p>字典跑完了没出结果。不过账号密码拿到了：<code>file_svc:Password123!!!</code>。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image023.png" alt="验证 file_svc 凭据"></p>
+
+<p>验证没问题。</p>
+
+<h4 id="lateral">横向与收尾</h4>
+
+<h5 id="backup">backup 共享与 backup_extract.txt</h5>
+
+<p>拿下来再说。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image024.png" alt="连接 backup 共享"></p>
+<p><img loading="lazy" src="../assets/dc01_image025.png" alt="下载 backup_extract.txt"></p>
+<p><img loading="lazy" src="../assets/dc01_image026.png" alt="查看 backup_extract.txt 内容"></p>
+
+<p><code>backup_extract.txt</code> 里是一批机器账户及其 NTLM hash：</p>
+
+<ul>
+  <li><code>WebServer$</code>、<code>DatabaseServer$</code>、<code>CitrixServer$</code>、<code>FileServer$</code></li>
+  <li><code>MailServer$</code>、<code>BackupServer$</code>、<code>ApplicationServer$</code></li>
+  <li><code>PrintServer$</code>、<code>ProxyServer$</code>、<code>MonitoringServer$</code></li>
+</ul>
+
+<p>补充一句：名字以 <code>$</code> 结尾的是机器账户（computer account），它们的密码由系统随机生成并定期自动轮换，基本不可能爆出明文，所以这种泄漏出来的 hash 是直通横向的。</p>
+
+<h5 id="pth">NTLM 与 Pass-the-Hash</h5>
+
+<p>ntlm，继续。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image027.png" alt="hashcat 破解 NTLM"></p>
+
+<p>emm，八个 hash 一个没出。换路，走 PtH（Pass-the-Hash），先处理数据。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image028.png" alt="拆出用户名与 hash"></p>
+<p><img loading="lazy" src="../assets/dc01_image029.png" alt="用户名与 hash 列表"></p>
+<p><img loading="lazy" src="../assets/dc01_image030.png" alt="批量哈希喷洒"></p>
+
+<p>找到一个能用的：<code>FileServer$</code>。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image031.png" alt="FileServer$ 哈希登录成功并枚举共享"></p>
+
+<p>补充一下 Pass-the-Hash：NTLM 认证证明的是“知道这个 hash”，并不需要还原出明文密码。拿到 <code>LM:NT</code> 里的 NTLM hash 后，直接把它交给工具（<code>nxc</code> 的 <code>-H</code>）就能完成 SMB / WinRM 认证。所以弱密码爆不出来也没关系，只要机器账户权限够就能直接横。</p>
+
+<h5 id="winrm">WinRM 连接与 flag</h5>
+
+<p>连。</p>
+
+<p><img loading="lazy" src="../assets/dc01_image032.png" alt="evil-winrm 使用 hash 登录"></p>
+<p><img loading="lazy" src="../assets/dc01_image033.png" alt="whoami 与 ipconfig"></p>
+<p><img loading="lazy" src="../assets/dc01_image034.png" alt="读取 root.txt"></p>
+<p><img loading="lazy" src="../assets/dc01_image035.png" alt="读取 user.txt"></p>
+<p><img loading="lazy" src="../assets/dc01_image036.png" alt="whoami /all"></p>
+<p><img loading="lazy" src="../assets/dc01_image037.png" alt="权限列表"></p>
+
+  </div>
+</article>
+
+<footer class="mk-footer">
+  <div class="mk-footer-brand"> RHODES ISLAND <span>://</span> SECURITY LAB <span>//</span> BLOG </div>
+  <div class="mk-footer-motto">&gt; 保持好奇 · 保持怀疑 · 保持学习</div>
+  <div class="mk-footer-links">
+    <a href="https://github.com/himobrine/wiki">GitHub</a>
+    <a href="../links.html">友情链接</a>
+    <a href="../index.html">Home</a>
+  </div>
+  <div class="mk-footer-copy">(c) 2026 // SECURITY BLOG</div></footer>
+
+<div class="mk-themedock" id="mkThemeDock">
+  <span class="mk-themedock-item active" data-theme="black">■</span>
+  <span class="mk-themedock-item" data-theme="white">□</span>
+  <span class="mk-themedock-item" data-theme="elysia">◇</span>
+  <span class="mk-themedock-item" data-theme="rei">▽</span>
+</div>
+
+<div class="mk-float-buttons">
+  <button class="mk-float-btn" id="mkThemeToggle" title="切换主题" aria-label="切换主题">■</button>
+  <button class="mk-float-btn" id="mkBackToTop" title="回到顶部" aria-label="回到顶部">⌃</button>
+</div>
+
+<div id="postReferences"></div>
+<div id="postBacklinks"></div>
+
+<div class="mk-graph-sidebar" id="mkGraphSidebar">
+  <div class="mk-graph-title"><a href="../graph.html">// 关系图谱</a></div>
+  <div id="graphContainer"></div>
+</div>
+
+<script src="../assets/posts-data.js"></script>
+<script src="../assets/post-tags.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../assets/backlinks.js"></script>
+</body>
+</html>

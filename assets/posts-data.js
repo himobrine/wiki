@@ -1947,6 +1947,21 @@ var POSTS_DATA = [
       tools: ["nmap", "arp-scan", "searchsploit", "Metasploit"]
     }
   },
+  {
+    title: "HackMyVM 靶机 DC01 渗透笔记",
+    id: "hackmyvm-dc01",
+    references: ["hackmyvm-chinese"],
+    primary: "Web安全",
+    secondary: "hackmyvm",
+    date: "2026 // 12 / 17",
+    url: "posts/hackmyvm-dc01.html",
+    excerpt: "HackMyVM DC01 域控靶机渗透记录：arp-scan 与 nmap 发现 192.168.56.128，绑定 SOUPEDECODE.LOCAL 域名，guest 访问 SMB 并用 kerbrute 枚举用户；AS-REP Roasting 不可用后转向密码喷洒与 Kerberoasting，同步时钟偏差拿到 file_svc 凭据，从 backup 共享取得机器账户 hash，最终用 Pass-the-Hash 以 FileServer$ 登录 WinRM 读取 flag。",
+    tags: {
+      category: ["渗透测试", "内网渗透"],
+      knowledge: ["Active Directory", "Kerberos", "AS-REP Roasting", "Kerberoasting", "Pass-the-Hash"],
+      tools: ["arp-scan", "nmap", "netexec", "kerbrute", "impacket", "hashcat", "smbclient", "evil-winrm"]
+    }
+  },
 ];
 
 // === Reference & Backlink Helpers ===
@@ -2306,6 +2321,15 @@ var TAG_COLORS = {
   "Drupal": '8b5cf6',
   "Drupalgeddon2": '8b5cf6',
   "Cron": '8b5cf6',
+  "Active Directory": '8b5cf6',
+  "Kerberos": '8b5cf6',
+  "AS-REP Roasting": '8b5cf6',
+  "Kerberoasting": '8b5cf6',
+  "Pass-the-Hash": '8b5cf6',
+  "netexec": '00d4ff',
+  "kerbrute": '00d4ff',
+  "impacket": '00d4ff',
+  "evil-winrm": '00d4ff',
   "隐写": '8b5cf6',
   "题型分析": '8b5cf6',
   "魔数乘法": '8b5cf6',
